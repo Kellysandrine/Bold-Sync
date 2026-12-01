@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Target, Telescope } from 'lucide-react';
+import StudioPhoto from '@/components/StudioPhoto';
 import { fetchTeamValues, hasBackend, type TeamValue } from '@/lib/supabase';
 import { teamValues as fallbackValues, missionVision } from '@/data';
 
@@ -24,21 +25,28 @@ export default function Studio() {
 
       <section className="studio-intro" style={{ paddingTop: 20 }}>
         <div className="studio-grid">
-          <figure className="studio-visual" style={{ margin: 0 }}>
-            <div className="studio-art" aria-hidden="true"><span>Bold<span>Sync.</span></span><small>Made in Kigali</small></div>
-
-          </figure>
+          <StudioPhoto />
           <div className="studio-copy">
             <span className="section-kicker">Who we are</span>
             <h2 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 'clamp(28px, 3.2vw, 46px)', letterSpacing: '-.04em', margin: '0 0 20px' }}>A creative agency for ambitious businesses.</h2>
-            <p>We bring together three disciplines under one roof: web design &amp; development, creative direction, and branding &amp; printing. We design and build websites and graphic design directly in-house, and collaborate with trusted production and print partners for photography, video, and print runs.</p>
-            <p>Our mission: {missionVision.mission}</p>
-            <p>Our vision: {missionVision.vision}</p>
+            <p>We bring together three disciplines under one roof: web design &amp; development, creative direction, and branding &amp; printing. We design and build websites and create graphic design in-house, and collaborate with trusted production and print partners for photography, video, and print runs.</p>
             <Link className="btn btn-solid" to="/contact">
               Get a website quote
               <span className="btn-icon"><ArrowUpRight size={16} /></span>
             </Link>
           </div>
+        </div>
+        <div className="studio-purpose">
+          <article>
+            <Target size={24} aria-hidden="true" />
+            <h2>Our mission</h2>
+            <p>{missionVision.mission}</p>
+          </article>
+          <article>
+            <Telescope size={24} aria-hidden="true" />
+            <h2>Our vision</h2>
+            <p>{missionVision.vision}</p>
+          </article>
         </div>
       </section>
 

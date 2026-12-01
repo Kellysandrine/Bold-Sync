@@ -1,39 +1,42 @@
 import { useState, type FormEvent } from 'react';
-import { ArrowUpRight, Check, Mail, Clock, Briefcase, User } from 'lucide-react';
+import { ArrowUpRight, Check, Clock, Mail, MapPin, Phone } from 'lucide-react';
 import { replyPromise } from '@/data';
 import { hasBackend, submitContactMessage } from '@/lib/supabase';
+
+const inbox = 'info@boldsyncrw.com';
+const phone = '+250 786 761 225';
 
 export default function Contact() {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState('');
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setSubmitting(true);
-    setError(false);
     const form = event.currentTarget;
     const formData = new FormData(form);
-    const existingWebsite = formData.get('existing_website') as string;
-    const launchDate = formData.get('launch_date') as string;
-    const parts = [
-      `Project type: ${formData.get('project_type') as string}`,
-      existingWebsite ? `Current website: ${existingWebsite}` : '',
-      launchDate ? `Target launch date: ${launchDate}` : '',
-      '',
-      formData.get('message') as string,
-    ].filter(Boolean);
+    const value = (key: string) => String(formData.get(key) ?? '').trim();
+    const name = value('name');
+    const email = value('email');
+    const message = value('message');
+    const service = value('project_type');
+    if (!name || !email || !service || !message) {
+      setError('Enter your name, email, service and project details.');
+      return;
+    }
+    setSubmitting(true);
+    setError('');
+    const details = [
+      ['Service', service], ['Phone', value('phone')], ['Subject', value('subject')],
+      ['Budget (RWF)', value('budget')], ['Timeline', value('timeline')],
+      ['Current website', value('existing_website')],
+    ].filter(([, detail]) => detail).map(([label, detail]) => `${label}: ${detail}`);
     try {
-      await submitContactMessage({
-        name: formData.get('name') as string,
-        email: formData.get('email') as string,
-        message: parts.join('\n'),
-        form_type: 'project-inquiry',
-      });
-      setSubmitted(true);
+      await submitContactMessage({ name, email, message: [...details, '', message].join('\n'), form_type: 'project-inquiry' });
       form.reset();
+      setSubmitted(true);
     } catch {
-      setError(true);
+      setError('We couldn’t send your inquiry. Please try again or email us at ' + inbox + '.');
     } finally {
       setSubmitting(false);
     }
@@ -52,88 +55,87 @@ export default function Contact() {
       <section className="contact-form-section">
         <div className="contact-form-grid">
           <div className="contact-form-wrap">
-            {!hasBackend && <p role="status">Online inquiries are unavailable in this preview. <a href="mailto:info@boldsyncrw.com">Email BoldSync instead.</a></p>}
+            <h2>Get a free quote</h2>
+            <p className="contact-intro">Tell us what you need. Fields marked * are required.</p>
+            {!hasBackend && <p className="contact-intro" role="status">Online inquiries are unavailable in this preview. <a href={`mailto:${inbox}`}>Email BoldSync instead.</a></p>}
             {submitted ? (
-              <div className="form-success">
-                <span className="success-icon"><Check size={22} /></span>
-                <h3>Thanks — your message is with us.</h3>
+              <div className="form-success" role="status">
+                <span className="success-icon"><Check size={22} aria-hidden="true" /></span>
+                <h3>Thanks. We received your inquiry.</h3>
                 <p>{replyPromise}</p>
                 <button type="button" className="form-reset" onClick={() => setSubmitted(false)}>Send another message</button>
               </div>
             ) : (
               <form className="contact-form" onSubmit={handleSubmit}>
+                <div className="form-row">
+                  <label><span>Full name *</span><input required name="name" autoComplete="name" maxLength={120} placeholder="Your full name" /></label>
+                  <label><span>Email address *</span><input required name="email" type="email" autoComplete="email" maxLength={254} placeholder="you@company.com" /></label>
+                </div>
+                <div className="form-row">
+                  <label><span>Phone number</span><input name="phone" type="tel" autoComplete="tel" maxLength={40} placeholder="+250 …" /></label>
+                  <label><span>Subject</span><input name="subject" maxLength={160} placeholder="What’s your inquiry about?" /></label>
+                </div>
                 <label>
-                  <span>Do you need a new website, a redesign, or something else? *</span>
+                  <span>Service of interest *</span>
                   <select required name="project_type" defaultValue="">
-                    <option value="" disabled>Select an option</option>
-                    <option>New website</option>
-                    <option>Website redesign</option>
-                    <option>Branding / graphic design</option>
-                    <option>Something else</option>
+                    <option value="" disabled>Select a service</option>
+                    <option>New website</option><option>Website redesign</option>
+                    <option>Branding &amp; design</option><option>Photography &amp; video</option>
+                    <option>Printing</option><option>Something else</option>
                   </select>
-                </label>
-                <label>
-                  <span>Your name *</span>
-                  <input required name="name" type="text" placeholder="Jane Smith" />
-                </label>
-                <label>
-                  <span>Email address *</span>
-                  <input required name="email" type="email" placeholder="jane@company.com" />
-                </label>
-                <label>
-                  <span>Short project description *</span>
-                  <textarea required name="message" rows={4} placeholder="What does your business do, and what do you need built?" />
                 </label>
                 <div className="form-row">
                   <label>
-                    <span>Current website (optional)</span>
-                    <input name="existing_website" type="url" placeholder="https://yourcompany.com" />
+                    <span>Budget range (RWF)</span>
+                    <select name="budget" defaultValue="">
+                      <option value="">Select a range</option><option>Under 500,000</option>
+                      <option>500,000 to under 1,000,000</option><option>1,000,000 to under 2,500,000</option>
+                      <option>2,500,000 or more</option><option>Not sure yet</option>
+                    </select>
                   </label>
                   <label>
-                    <span>Target launch date (optional)</span>
-                    <input name="launch_date" type="date" />
+                    <span>Project timeline</span>
+                    <select name="timeline" defaultValue="">
+                      <option value="">Select a timeline</option><option>Within one month</option>
+                      <option>1 to 3 months</option><option>More than 3 months</option><option>Flexible</option>
+                    </select>
                   </label>
                 </div>
-                {error && <p className="form-error">Something went wrong. Please try again in a moment.</p>}
+                <label>
+                  <span>Current website</span>
+                  <input name="existing_website" type="url" placeholder="https://yourcompany.com" maxLength={300} />
+                </label>
+                <label>
+                  <span>Project details *</span>
+                  <textarea required name="message" rows={5} maxLength={4000} placeholder="Tell us about your business, what you need and what you want to achieve." />
+                </label>
+                {error && <p className="form-error" role="alert">{error}</p>}
                 <button className="submit-button" type="submit" disabled={submitting || !hasBackend}>
-                  {submitting ? 'Sending...' : 'Send it our way'} <ArrowUpRight size={17} />
+                  {submitting ? 'Sending…' : 'Send message'} <ArrowUpRight size={17} aria-hidden="true" />
                 </button>
               </form>
             )}
           </div>
-          <div className="contact-aside">
+          <aside className="contact-aside">
+            <h2>Get in touch</h2>
+            <p className="contact-intro">You can also reach us directly or visit us in Kigali.</p>
             <div className="contact-aside-item">
-              <Mail size={20} />
-              <div>
-                <h3>Prefer email?</h3>
-                <a href="mailto:info@boldsyncrw.com">info@boldsyncrw.com</a>
-                <p>For new business, project inquiries, and collaboration ideas.</p>
-              </div>
+              <span className="contact-icon"><Phone size={18} aria-hidden="true" /></span>
+              <div><h3>Call us</h3><a href="tel:+250786761225">{phone}</a></div>
             </div>
             <div className="contact-aside-item">
-              <Clock size={20} />
-              <div>
-                <h3>Reply time</h3>
-                <p>{replyPromise}</p>
-              </div>
+              <span className="contact-icon"><Mail size={18} aria-hidden="true" /></span>
+              <div><h3>Email us</h3><a href={`mailto:${inbox}`}>{inbox}</a></div>
             </div>
             <div className="contact-aside-item">
-              <Briefcase size={20} />
-              <div>
-                <h3>Careers</h3>
-                <a href="mailto:careers@boldsyncrw.com">careers@boldsyncrw.com</a>
-                <p>Want to work with us full time? Start here.</p>
-              </div>
+              <span className="contact-icon"><MapPin size={18} aria-hidden="true" /></span>
+              <div><h3>Visit us</h3><address><p>16 KG 6 Avenue, Kigali</p><p>Norrsken House Kigali<br />1 KN 78 St, Kigali</p></address></div>
             </div>
             <div className="contact-aside-item">
-              <User size={20} />
-              <div>
-                <h3>Freelance collaborations</h3>
-                <a href="mailto:freelancers@boldsyncrw.com">freelancers@boldsyncrw.com</a>
-                <p>Photographers, videographers, and print partners — introduce yourself.</p>
-              </div>
+              <span className="contact-icon"><Clock size={18} aria-hidden="true" /></span>
+              <div><h3>Working hours</h3><p>Monday to Friday: 08:00–18:00 CAT</p><p>Closed Saturday and Sunday</p></div>
             </div>
-          </div>
+          </aside>
         </div>
       </section>
     </div>

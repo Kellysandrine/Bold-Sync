@@ -26,6 +26,8 @@ export default function CrudPage({
   fields,
   note,
   defaultSort = 'sort_order',
+  toForm,
+  toRecord,
 }: {
   table: string;
   title: string;
@@ -33,6 +35,8 @@ export default function CrudPage({
   fields: FieldDef[];
   note?: string;
   defaultSort?: string;
+  toForm?: (row: Row) => Row;
+  toRecord?: (values: Row) => Row;
 }) {
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
@@ -71,7 +75,7 @@ export default function CrudPage({
 
   const openEdit = (row: Row) => {
     setEditingRow(row);
-    setFormValues({ ...row });
+    setFormValues(toForm ? toForm(row) : { ...row });
     setShowModal(true);
   };
 
@@ -83,13 +87,14 @@ export default function CrudPage({
   const handleSave = async () => {
     setSaving(true);
     try {
+      const record = toRecord ? toRecord(formValues) : formValues;
       if (editingRow) {
-        const { id, created_at, ...updates } = formValues;
+        const { id, created_at, ...updates } = record;
         void id; void created_at;
         const { error: updateError } = await supabase.from(table).update(updates).eq('id', editingRow.id as string);
         if (updateError) throw updateError;
       } else {
-        const { error: insertError } = await supabase.from(table).insert(formValues);
+        const { error: insertError } = await supabase.from(table).insert(record);
         if (insertError) throw insertError;
       }
       closeModal();

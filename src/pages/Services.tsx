@@ -26,7 +26,7 @@ export default function Services() {
                 <div className="service-options">
                   {webOptions.map((option) => (
                     <div className="service-option" key={option.title}>
-                      <h4>{option.title}</h4>
+                      <h3>{option.title}</h3>
                       <p>{option.description}</p>
                     </div>
                   ))}

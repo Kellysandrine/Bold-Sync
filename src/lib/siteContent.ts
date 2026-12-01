@@ -1,3 +1,4 @@
+import { getPortfolioGroup, regularProjectTags } from './portfolioGroups';
 import { useEffect, useState } from 'react';
 import { selectedWork, services, clients } from '@/data';
 import { fetchClients, fetchProjects, fetchServices, hasBackend } from './supabase';
@@ -20,7 +21,8 @@ function useContent<T>(fallback: T, load: () => Promise<T>) {
 
 const loadProjects = async (): Promise<PortfolioProject[]> => (await fetchProjects()).map((row) => ({
   slug: row.slug, title: row.title, category: row.category, description: row.description,
-  tone: row.tone, built: row.tags.join(' · ') || 'Website design and development',
+  tone: row.tone, group: getPortfolioGroup(row.category, row.tags),
+  built: regularProjectTags(row.tags).join(' · ') || getPortfolioGroup(row.category, row.tags) || 'Creative project',
   image: row.image, mobileImage: row.mobile_image, brief: row.brief, scope: row.scope,
 }));
 const loadServices = async (): Promise<typeof services> => (await fetchServices()).map((row) => ({

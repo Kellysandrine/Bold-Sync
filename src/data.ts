@@ -1,3 +1,5 @@
+import type { PortfolioGroup } from '@/lib/portfolioGroups';
+
 export const services = [
   {
     number: '01',
@@ -40,6 +42,7 @@ export const selectedWork = [
     brief: 'Present the firm’s HR, corporate events and communications services on one website.',
     scope: 'Designed and developed a website that introduces the firm and organises its services for potential clients.',
     built: 'Website design and development',
+    group: 'Websites' as PortfolioGroup | null,
     tone: 'peach',
   },
   {
@@ -51,6 +54,7 @@ export const selectedWork = [
     brief: 'Give a construction company a website to present its services and project work.',
     scope: 'Designed and developed the company website, including pages for its construction services and projects.',
     built: 'Website design and development',
+    group: 'Websites' as PortfolioGroup | null,
     tone: 'yellow',
   },
 ];

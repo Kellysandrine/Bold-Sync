@@ -148,22 +148,7 @@ export async function submitContactMessage(params: {
   const { error } = await supabase.from('contact_messages').insert(params);
   if (error) throw error;
 
-  // Forward to agency inbox via edge function (fire-and-forget)
-  const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/send-email`;
-  fetch(apiUrl, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      type: 'forward',
-      from_name: params.name,
-      from_email: params.email,
-      subject: params.form_type,
-      body: params.message,
-    }),
-  }).catch(() => {});
+  // The database INSERT webhook sends the inquiry notification server-side.
 }
 
 export async function sendReplyEmail(params: {
