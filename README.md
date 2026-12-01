@@ -43,3 +43,14 @@ This update is based on the current BoldSync production source. Deploy the ZIP u
 To enable review management, run only `supabase/migrations/20261201211000_add_client_reviews.sql` in the existing Supabase project. It creates a table with Row Level Security and does not change the portfolio, inquiries, or auth settings. Keep public registration disabled, as authenticated accounts are staff on this project.
 
 In **Admin → Reviews**, add a client quote approved for public use and check **Show on the homepage**. Only published entries appear. The section is hidden while it is empty. Do not use Craftriva's demo testimonials. The client logo vectors are traced from the original supplied artwork and existing marks; an official master remains preferable for very fine lettering.
+
+## Services and fitted logos
+
+This source update replaces the Services page layout and keeps service descriptions
+and deliverables managed in Admin. Website builds and redesigns lead to the same
+inquiry form with the service already selected. The logo strip uses the supplied
+MASS Tech and KICS masters and tighter bounds for the other marks. Its gray
+default, color on hover, and pause control are retained.
+
+No SQL or configuration changes are needed for this update. Keep the existing
+Supabase and Vercel settings and deploy the updated source as usual.

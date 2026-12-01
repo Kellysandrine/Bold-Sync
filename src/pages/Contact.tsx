@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { ArrowUpRight, Check, Clock, Mail, MapPin, Phone } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { quoteOptions } from '@/lib/quoteOptions';
 import { replyPromise } from '@/data';
 import { hasBackend, submitContactMessage } from '@/lib/supabase';
 
@@ -7,6 +9,8 @@ const inbox = 'info@boldsyncrw.com';
 const phone = '+250 786 761 225';
 
 export default function Contact() {
+  const [params] = useSearchParams();
+  const requestedService = quoteOptions.find((option) => option === params.get('service')) ?? '';
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -77,11 +81,9 @@ export default function Contact() {
                 </div>
                 <label>
                   <span>Service of interest *</span>
-                  <select required name="project_type" defaultValue="">
+                  <select required name="project_type" key={requestedService} defaultValue={requestedService}>
                     <option value="" disabled>Select a service</option>
-                    <option>New website</option><option>Website redesign</option>
-                    <option>Branding &amp; design</option><option>Photography &amp; video</option>
-                    <option>Printing</option><option>Something else</option>
+                    {quoteOptions.map((option) => <option key={option}>{option}</option>)}
                   </select>
                 </label>
                 <div className="form-row">

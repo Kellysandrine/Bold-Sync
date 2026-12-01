@@ -6,8 +6,8 @@ function LogoGroup({ clone = false }: { clone?: boolean }) {
   return (
     <ul className={`proof-items${clone ? ' proof-items-clone' : ''}`} role="list" aria-hidden={clone || undefined}>
       {approvedClientLogos.map(({ name, image }) => (
-        <li className={`proof-logo${name === 'KRAFT' ? ' proof-logo-light' : ''}`} key={name}>
-          <img src={image} alt={clone ? '' : name} width={360} height={144} decoding="async" draggable={false} />
+        <li className={`proof-logo${name === 'KRAFT' ? ' proof-logo-light' : /kics|mass-tech|fuureshiii|win-fitted/.test(image) ? ' proof-logo-wide' : '' }`} key={name}>
+          <img src={image} alt={clone ? '' : name} decoding="async" draggable={false} />
         </li>
       ))}
     </ul>
