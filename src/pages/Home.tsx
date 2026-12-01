@@ -97,7 +97,7 @@ export default function Home() {
           <h2 className="h-display" style={{ fontSize: 'clamp(38px, 4.6vw, 72px)' }}>Work made to<br /><span className="serif-em">move things forward.</span></h2>
         </div>
         <div className="work-grid">
-          {selectedWork.map((project) => (
+          {selectedWork.filter((project) => project.group !== 'Photography & Video').map((project) => (
             <Link className={`work-item ${project.image || project.mobileImage ? "" : "work-item-text"}`} to={`/work/${project.slug}`} key={project.slug}>
               <ProjectVisual project={project} />
               <div className="work-meta">

@@ -2,13 +2,28 @@ import { Link, useParams, Navigate } from 'react-router-dom';
 import { ArrowUpRight, ArrowLeft } from 'lucide-react';
 import { usePortfolio } from '@/lib/siteContent';
 import ProjectVisual from '@/components/ProjectVisual';
+import VimeoProjectPlayer from '@/components/VimeoProjectPlayer';
+import { parseVimeoUrl } from '@/lib/vimeo';
+
+const previousVideoSlugs: Record<string, string> = {
+  'deborah-workshop': 'biuty-app-effortless-hair-braiding',
+  'rusam-home-service': 'biuty-app-on-demand-booking',
+};
 
 export default function ProjectDetail() {
   const { slug } = useParams();
   const { content: projects, loading } = usePortfolio();
   const project = projects.find((p) => p.slug === slug);
   if (!project && loading) return <p className="admin-empty">Loading project…</p>;
-  if (!project) return <Navigate to="/work" replace />;
+  if (!project) {
+    const replacement = slug ? previousVideoSlugs[slug] : undefined;
+    if (replacement && projects.some((item) => item.slug === replacement)) {
+      return <Navigate to={`/work/${replacement}`} replace />;
+    }
+    return <Navigate to="/work" replace />;
+  }
+
+  const hasVideo = Boolean(parseVimeoUrl(project.videoUrl));
 
   return (
     <div id="top">
@@ -24,29 +39,29 @@ export default function ProjectDetail() {
         </div>
       </section>
 
-      <ProjectVisual project={project} detail />
+      {hasVideo ? <VimeoProjectPlayer key={project.slug + project.videoUrl} project={project} /> : <ProjectVisual project={project} detail />}
       <section className="project-body">
         <div>
           <div className="project-facts">
-            <div className="project-fact">
+            {!hasVideo && <div className="project-fact">
               <span className="label">Client</span>
               <span className="value">{project.title}</span>
-            </div>
+            </div>}
             <div className="project-fact">
-              <span className="label">Sector</span>
+              <span className="label">{hasVideo ? 'Project type' : 'Sector'}</span>
               <span className="value">{project.category}</span>
             </div>
             <div className="project-fact">
-              <span className="label">What we built</span>
+              <span className="label">{hasVideo ? 'Format' : 'What we built'}</span>
               <span className="value">{project.built}</span>
             </div>
           </div>
         </div>
         <div>
           {project.brief && <><h2>The brief</h2><p>{project.brief}</p></>}
-          {project.scope && <><h2>What we built</h2><p>{project.scope}</p></>}
+          {project.scope && <><h2>{hasVideo ? 'What we did' : 'What we built'}</h2><p>{project.scope}</p></>}
           <Link className="btn btn-solid" to="/contact">
-            Get a website quote
+            {hasVideo ? 'Get a video project quote' : 'Get a website quote'}
             <span className="btn-icon"><ArrowUpRight size={16} /></span>
           </Link>
         </div>

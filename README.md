@@ -2,6 +2,15 @@
 
 This is the edited Bolt source project. No changes have been published to Bolt, Vercel or the production database.
 
+## Revised BIUTY Vimeo portfolio update (existing BoldSync site)
+
+1. Extract the ZIP and copy its contents into your existing GitHub repository root (next to `package.json`). Keep your current Vercel environment variables and domain settings. If Vercel automatically deploys pushes, publish your Git changes before or immediately after step 2.
+2. In the **existing BoldSync Supabase project**, open **SQL Editor → New query** and run only `supabase/migrations/20261201203000_revise_biuty_vimeo_portfolio.sql` (also supplied separately). It adds or revises the three BIUTY clips and leaves other projects alone. Run only this newer file even if you skipped the earlier Vimeo SQL. Do not rerun the initial schema or change your inquiry/email setup. If you already added the first version, this updates the titles, descriptions and project copy while keeping the current publication status and covers.
+3. After Vercel finishes deploying, open **Work → Photography & Video** in a signed-out browser. Open each of the three project pages and press **Play video**. If Vimeo restricts embedding, allow `www.boldsyncrw.com` in the video's Vimeo embed settings. The site includes a Watch on Vimeo fallback.
+4. In **Admin → Portfolio** (`/admin/projects`), edit titles, descriptions, covers, publishing status, or Vimeo links. Paste a full Vimeo share link, including its hash if unlisted. Keep the **Photography & Video** category selected. Video projects appear on the Work page, not in the website-focused home showcase.
+
+The cover stills are stored locally as WebP files. The video files stay on Vimeo.
+
 ## Run locally
 
 Use Node 22 or later. Copy `.env.example` to `.env.local` and set the project's Supabase URL and browser-safe anon key to enable the dashboard and contact submissions. The public site can be previewed without these values; sign-in and inquiry submission will not work in that mode.

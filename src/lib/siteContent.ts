@@ -23,7 +23,7 @@ const loadProjects = async (): Promise<PortfolioProject[]> => (await fetchProjec
   slug: row.slug, title: row.title, category: row.category, description: row.description,
   tone: row.tone, group: getPortfolioGroup(row.category, row.tags),
   built: regularProjectTags(row.tags).join(' · ') || getPortfolioGroup(row.category, row.tags) || 'Creative project',
-  image: row.image, mobileImage: row.mobile_image, brief: row.brief, scope: row.scope,
+  image: row.image, mobileImage: row.mobile_image, brief: row.brief, scope: row.scope, videoUrl: row.video_url,
 }));
 const loadServices = async (): Promise<typeof services> => (await fetchServices()).map((row) => ({
   number: row.number, title: row.title, short: row.detail, description: row.description,
@@ -31,6 +31,9 @@ const loadServices = async (): Promise<typeof services> => (await fetchServices(
 }));
 const loadClients = async () => (await fetchClients()).map(({ name, url }) => ({ name, url }));
 
-export const usePortfolio = () => useContent(selectedWork, loadProjects);
+// The bundled videos are for a local preview only. In production, staff controls
+// their visibility and edits through Supabase.
+const portfolioFallback = hasBackend ? selectedWork.filter((project) => !project.videoUrl) : selectedWork;
+export const usePortfolio = () => useContent(portfolioFallback, loadProjects);
 export const useServices = () => useContent(services, loadServices).content;
 export const useClients = () => useContent(clients, loadClients).content;

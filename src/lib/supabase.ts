@@ -15,6 +15,7 @@ export type Project = {
   image: string;
   tone: string;
   mobile_image: string;
+  video_url?: string;
   brief: string;
   scope: string;
   is_published: boolean;

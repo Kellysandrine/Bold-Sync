@@ -32,7 +32,13 @@ export const webOptions = [
   { title: 'Redesign an existing website', description: 'For sites that look outdated, load slowly, or no longer reflect the business. We rebuild on a modern foundation without losing your content.' },
 ];
 
-export const selectedWork = [
+type WorkProject = {
+  slug: string; title: string; category: string; description: string;
+  image: string; mobileImage: string; brief: string; scope: string;
+  built: string; group: PortfolioGroup | null; tone: string; videoUrl?: string;
+};
+
+export const selectedWork: WorkProject[] = [
   {
     slug: 'world-intermedia-network',
     title: 'World Intermedia Network',
@@ -56,6 +62,30 @@ export const selectedWork = [
     built: 'Website design and development',
     group: 'Websites' as PortfolioGroup | null,
     tone: 'yellow',
+  },
+  {
+    slug: "biuty-app", title: "BIUTY App: Book Beauty Appointments & Earn Rewards", category: "Product demo",
+    description: "We created an app demo that shows how BIUTY customers can book, pay and earn loyalty points.",
+    image: '/images/portfolio/biuty-app.webp', mobileImage: '', brief: '',
+    scope: "We turned the app’s booking and rewards features into one short walkthrough. Viewers see how to choose a beauty service, book an appointment and pay in the app, then see what they earn for booking.",
+    built: "App demo video", group: 'Photography & Video', tone: "blue",
+    videoUrl: 'https://vimeo.com/1251797894',
+  },
+  {
+    slug: "biuty-app-effortless-hair-braiding", title: "Biuty App: Effortless Hair Braiding", category: "Lifestyle promo",
+    description: "We created a lifestyle promo that follows a customer from searching for a braider to getting her Butterfly Box Braids.",
+    image: '/images/portfolio/deborah-workshop.webp', mobileImage: '', brief: '',
+    scope: "We told the story through one customer’s experience: the difficulty of finding a stylist, the booking in the app, and the finished braids. Showing the result gives viewers a concrete reason to try the service.",
+    built: "Lifestyle promo video", group: 'Photography & Video', tone: "peach",
+    videoUrl: 'https://vimeo.com/1251791312',
+  },
+  {
+    slug: "biuty-app-on-demand-booking", title: "BIUTY App: Book Beauty Appointments On-Demand", category: "Service demo",
+    description: "We created a short video showing how to book a hair-braiding appointment through BIUTY from home.",
+    image: '/images/portfolio/rusam-home-service.webp', mobileImage: '', brief: '',
+    scope: "We focused the video on one task: booking a braiding session without leaving home. Viewers see the in-app booking flow, then where they can download BIUTY to try it themselves.",
+    built: "Service demo video", group: 'Photography & Video', tone: "yellow",
+    videoUrl: 'https://vimeo.com/1251791311',
   },
 ];
 

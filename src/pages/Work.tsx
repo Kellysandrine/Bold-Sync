@@ -39,7 +39,7 @@ export default function Work() {
                     {project.group && <div className="work-tags"><span>{project.group}</span></div>}
                     <h3>{project.title}</h3>
                     <p>{project.description}</p>
-                    <span className="portfolio-view">View project <ArrowUpRight size={15} aria-hidden="true" /></span>
+                    <span className="portfolio-view">{project.videoUrl ? 'Watch video' : 'View project'} <ArrowUpRight size={15} aria-hidden="true" /></span>
                   </div>
                 </Link>
               ))}
