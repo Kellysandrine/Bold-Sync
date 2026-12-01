@@ -199,3 +199,22 @@ export async function adminDelete(table: string, id: string) {
   const { error } = await supabase.from(table).delete().eq('id', id);
   if (error) throw error;
 }
+
+export type ClientReview = {
+  id: string;
+  reviewer: string;
+  role: string;
+  company: string;
+  quote: string;
+};
+
+export async function fetchClientReviews(): Promise<ClientReview[]> {
+  const { data, error } = await supabase
+    .from('testimonials')
+    .select('id, reviewer, role, company, quote')
+    .eq('is_published', true)
+    .order('sort_order', { ascending: true })
+    .order('id', { ascending: true });
+  if (error) throw error;
+  return (data ?? []) as ClientReview[];
+}

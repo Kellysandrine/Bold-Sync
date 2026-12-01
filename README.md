@@ -35,3 +35,11 @@ npm run dev
 The Work filter can be set on each project in **Admin → Portfolio**. Existing website projects retain their category. The homepage client strip uses the approved marks listed in `src/lib/clientProof.ts`. The six supplied marks have cropped, transparent SVG wrappers, and the strip is not linked. Client records in Admin are independent from the asset list.
 
 The Studio and homepage use the same [illustrative stock photograph of a collaboration in Lagos](https://www.pexels.com/photo/team-collaboration-meeting-in-lagos-office-30689114/) under the [Pexels License](https://www.pexels.com/license/). It does not depict BoldSync staff.
+
+## Project layout, logos and client reviews update
+
+This update is based on the current BoldSync production source. Deploy the ZIP using the existing GitHub/Vercel workflow. There is no new SQL needed for the project layouts, related work or logos. Those features continue using the existing portfolio records.
+
+To enable review management, run only `supabase/migrations/20261201211000_add_client_reviews.sql` in the existing Supabase project. It creates a table with Row Level Security and does not change the portfolio, inquiries, or auth settings. Keep public registration disabled, as authenticated accounts are staff on this project.
+
+In **Admin → Reviews**, add a client quote approved for public use and check **Show on the homepage**. Only published entries appear. The section is hidden while it is empty. Do not use Craftriva's demo testimonials. The client logo vectors are traced from the original supplied artwork and existing marks; an official master remains preferable for very fine lettering.

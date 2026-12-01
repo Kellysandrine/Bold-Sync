@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, FolderKanban, Briefcase, Users, Heart, Mail, LogOut } from 'lucide-react';
+import { LayoutDashboard, FolderKanban, Briefcase, Users, Heart, MessageSquareQuote, Mail, LogOut } from 'lucide-react';
 import { supabase, fetchUnreadMessageCount } from '@/lib/supabase';
 
 const navItems = [
@@ -8,6 +8,7 @@ const navItems = [
   { to: '/admin/projects', label: 'Portfolio', icon: FolderKanban, end: false },
   { to: '/admin/services', label: 'Services', icon: Briefcase, end: false },
   { to: '/admin/clients', label: 'Client proof', icon: Users, end: false },
+  { to: '/admin/reviews', label: 'Reviews', icon: MessageSquareQuote, end: false },
   { to: '/admin/values', label: 'Studio values', icon: Heart, end: false },
   { to: '/admin/messages', label: 'Inquiries', icon: Mail, end: false, badge: true },
 ];

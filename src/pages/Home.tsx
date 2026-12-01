@@ -4,6 +4,7 @@ import { processSteps, faqs, replyPromise } from '@/data';
 import { usePortfolio, useServices } from '@/lib/siteContent';
 import ProjectVisual from '@/components/ProjectVisual';
 import StudioPhoto from '@/components/StudioPhoto';
+import ClientReviews from '@/components/ClientReviews';
 import ClientMarquee from '@/components/ClientMarquee';
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
@@ -158,7 +159,9 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 5c. FAQ (replaces testimonials until approved quotes are supplied) */}
+      <ClientReviews />
+
+      {/* 5c. FAQ */}
       <section className="faq-section">
         <div className="faq-inner">
           <div>

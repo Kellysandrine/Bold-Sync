@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { usePortfolio } from '@/lib/siteContent';
 import { portfolioGroups, type PortfolioGroup } from '@/lib/portfolioGroups';
-import ProjectVisual from '@/components/ProjectVisual';
+import ProjectCard from '@/components/ProjectCard';
 
 const filters = ['All projects', ...portfolioGroups] as const;
 
@@ -32,17 +32,7 @@ export default function Work() {
         <div id="portfolio-results">
           {projects.length ? (
             <div className="work-page-grid">
-              {projects.map((project) => (
-                <Link className="work-item portfolio-card" to={`/work/${project.slug}`} key={project.slug}>
-                  <ProjectVisual project={project} />
-                  <div className="work-meta">
-                    {project.group && <div className="work-tags"><span>{project.group}</span></div>}
-                    <h3>{project.title}</h3>
-                    <p>{project.description}</p>
-                    <span className="portfolio-view">{project.videoUrl ? 'Watch video' : 'View project'} <ArrowUpRight size={15} aria-hidden="true" /></span>
-                  </div>
-                </Link>
-              ))}
+              {projects.map((project) => <ProjectCard key={project.slug} project={project} />)}
             </div>
           ) : <p className="portfolio-empty">{loading ? 'Loading projects…' : 'No projects are published in this category yet.'}</p>}
         </div>

@@ -1,6 +1,7 @@
 import { Link, useParams, Navigate } from 'react-router-dom';
 import { ArrowUpRight, ArrowLeft } from 'lucide-react';
 import { usePortfolio } from '@/lib/siteContent';
+import ProjectCard from '@/components/ProjectCard';
 import ProjectVisual from '@/components/ProjectVisual';
 import VimeoProjectPlayer from '@/components/VimeoProjectPlayer';
 import { parseVimeoUrl } from '@/lib/vimeo';
@@ -8,6 +9,12 @@ import { parseVimeoUrl } from '@/lib/vimeo';
 const previousVideoSlugs: Record<string, string> = {
   'deborah-workshop': 'biuty-app-effortless-hair-braiding',
   'rusam-home-service': 'biuty-app-on-demand-booking',
+};
+
+const biutyBriefs: Record<string, string> = {
+  'biuty-app': 'Show first-time customers how to book, pay and earn loyalty points in the BIUTY app.',
+  'biuty-app-effortless-hair-braiding': 'Show how the app can help a customer find and book a braider, using one appointment to tell the story.',
+  'biuty-app-on-demand-booking': 'Show what it looks like to book a hair-braiding appointment from home.',
 };
 
 export default function ProjectDetail() {
@@ -24,48 +31,64 @@ export default function ProjectDetail() {
   }
 
   const hasVideo = Boolean(parseVimeoUrl(project.videoUrl));
+  const brief = project.brief || biutyBriefs[project.slug];
+  const otherProjects = projects.filter((item) => item.slug !== project.slug);
+  const sameGroup = project.group ? otherProjects.filter((item) => item.group === project.group) : [];
+  const relatedProjects = [...sameGroup, ...otherProjects.filter((item) => !sameGroup.includes(item))].slice(0, 3);
 
   return (
     <div id="top">
       <section className="project-hero">
         <div className="project-hero-inner">
           <Link className="back-link" to="/work"><ArrowLeft size={16} /> All work</Link>
-          <span className="kicker-line">{project.category}</span>
+          <span className="kicker-line">{project.group ?? 'Selected work'}</span>
           <h1 className="h-display">{project.title}</h1>
           <p className="section-lead">{project.description}</p>
-          <div className="work-tags" style={{ marginTop: 22 }}>
-            <span>{project.built}</span>
-          </div>
         </div>
       </section>
 
-      {hasVideo ? <VimeoProjectPlayer key={project.slug + project.videoUrl} project={project} /> : <ProjectVisual project={project} detail />}
-      <section className="project-body">
-        <div>
-          <div className="project-facts">
-            {!hasVideo && <div className="project-fact">
-              <span className="label">Client</span>
-              <span className="value">{project.title}</span>
-            </div>}
-            <div className="project-fact">
-              <span className="label">{hasVideo ? 'Project type' : 'Sector'}</span>
-              <span className="value">{project.category}</span>
-            </div>
-            <div className="project-fact">
-              <span className="label">{hasVideo ? 'Format' : 'What we built'}</span>
-              <span className="value">{project.built}</span>
-            </div>
-          </div>
+      {(hasVideo || project.image || project.mobileImage) && (
+        <div className="project-media">
+          {hasVideo ? <VimeoProjectPlayer key={project.slug + project.videoUrl} project={project} /> : <ProjectVisual project={project} detail />}
         </div>
-        <div>
-          {project.brief && <><h2>The brief</h2><p>{project.brief}</p></>}
-          {project.scope && <><h2>{hasVideo ? 'What we did' : 'What we built'}</h2><p>{project.scope}</p></>}
+      )}
+
+      <section className="project-body" aria-label="About this project">
+        <dl className="project-facts">
+          {project.group && <div className="project-fact">
+            <dt className="label">Category</dt><dd className="value">{project.group}</dd>
+          </div>}
+          {project.category && <div className="project-fact">
+            <dt className="label">Project type</dt><dd className="value">{project.category}</dd>
+          </div>}
+          <div className="project-fact">
+            <dt className="label">Deliverable</dt><dd className="value">{project.built}</dd>
+          </div>
+        </dl>
+        <div className="project-story">
+          {brief && <div className="project-copy-block"><h2>The brief</h2><p>{brief}</p></div>}
+          <div className="project-copy-block"><h2>What we did</h2><p>{project.scope || project.description}</p></div>
           <Link className="btn btn-solid" to="/contact">
-            {hasVideo ? 'Get a video project quote' : 'Get a website quote'}
+            {hasVideo ? 'Get a video project quote' : project.group === 'Websites' ? 'Get a website quote' : 'Get a project quote'}
             <span className="btn-icon"><ArrowUpRight size={16} /></span>
           </Link>
         </div>
       </section>
+
+      {relatedProjects.length > 0 && (
+        <section className="related-work" aria-labelledby="related-work-heading">
+          <div className="related-work-heading">
+            <div>
+              <span className="kicker-line">More selected work</span>
+              <h2 className="h-display" id="related-work-heading">Related <span className="serif-em">projects.</span></h2>
+            </div>
+            <Link className="btn btn-ghost" to="/work">View all work <span className="btn-icon"><ArrowUpRight size={16} /></span></Link>
+          </div>
+          <div className="related-work-grid">
+            {relatedProjects.map((item) => <ProjectCard key={item.slug} project={item} />)}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

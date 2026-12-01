@@ -12,6 +12,7 @@ import ProjectDetail from '@/pages/ProjectDetail';
 import Contact from '@/pages/Contact';
 import AdminLogin from '@/pages/admin/AdminLogin';
 import AdminDashboard from '@/pages/admin/AdminDashboard';
+import AdminReviews from '@/pages/admin/AdminReviews';
 import AdminProjects from '@/pages/admin/AdminProjects';
 import AdminServices from '@/pages/admin/AdminServices';
 import AdminClients from '@/pages/admin/AdminClients';
@@ -43,6 +44,7 @@ function App() {
         <Routes>
           <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="/admin" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
+          <Route path="/admin/reviews" element={<ProtectedRoute><AdminReviews /></ProtectedRoute>} />
           <Route path="/admin/projects" element={<ProtectedRoute><AdminProjects /></ProtectedRoute>} />
           <Route path="/admin/services" element={<ProtectedRoute><AdminServices /></ProtectedRoute>} />
           <Route path="/admin/clients" element={<ProtectedRoute><AdminClients /></ProtectedRoute>} />
