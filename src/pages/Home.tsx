@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, MapPin } from 'lucide-react';
 import { processSteps, faqs, replyPromise } from '@/data';
-import { usePortfolio, useServices, useClients } from '@/lib/siteContent';
+import { usePortfolio, useServices } from '@/lib/siteContent';
 import ProjectVisual from '@/components/ProjectVisual';
 import StudioPhoto from '@/components/StudioPhoto';
-import { clientProof } from '@/lib/clientProof';
+import ClientMarquee from '@/components/ClientMarquee';
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
 
@@ -20,10 +20,6 @@ function QuoteButton({ light = false, large = false }: { light?: boolean; large?
 export default function Home() {
   const { content: selectedWork } = usePortfolio();
   const services = useServices();
-  const clients = useClients().flatMap((client) => {
-    const proof = clientProof(client.name);
-    return proof ? [{ ...client, ...proof }] : [];
-  });
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   return (
@@ -49,20 +45,7 @@ export default function Home() {
       </section>
 
       {/* 2a. PROOF STRIP */}
-      {clients.length > 0 && <section className="proof-strip">
-        <div className="proof-inner">
-          <p className="proof-lead">Trusted by businesses across Rwanda.</p>
-          <ul className="proof-items">
-            {clients.map((client) => (
-              <li key={client.name}>
-                <Link className="proof-logo" to={`/work/${client.slug}`} aria-label={`View the ${client.name} project`}>
-                  <img src={client.image} alt={client.name} loading="lazy" decoding="async" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>}
+      <ClientMarquee />
 
       {/* 2b. STUDIO INTRO */}
       <section className="studio-intro">

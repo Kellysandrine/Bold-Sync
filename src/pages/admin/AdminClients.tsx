@@ -18,5 +18,5 @@ const fields: FieldDef[] = [
 ];
 
 export default function AdminClients() {
-  return <CrudPage table="clients" title="Client proof" note="Only clients with an approved logo appear in the homepage proof strip. Add confirmed client relationships only." columns={columns} fields={fields} />;
+  return <CrudPage table="clients" title="Client proof" note="The homepage carousel uses the approved logo files bundled with the site. Changes here update client records, not the carousel." columns={columns} fields={fields} />;
 }

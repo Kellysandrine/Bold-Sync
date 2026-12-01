@@ -23,6 +23,6 @@ npm run dev
 
 ### Portfolio and photo credits
 
-The Work filter can be set on each project in **Admin → Portfolio**. Existing website projects retain their category. The homepage client strip uses the approved marks for World Intermedia Network (its website wordmark) and MASS Tech Ltd (the supplied project reference). Only confirmed clients with a logo appear.
+The Work filter can be set on each project in **Admin → Portfolio**. Existing website projects retain their category. The homepage client strip uses the approved marks listed in `src/lib/clientProof.ts`. The six supplied marks have cropped, transparent SVG wrappers, and the strip is not linked. Client records in Admin are independent from the asset list.
 
 The Studio and homepage use the same [illustrative stock photograph of a collaboration in Lagos](https://www.pexels.com/photo/team-collaboration-meeting-in-lagos-office-30689114/) under the [Pexels License](https://www.pexels.com/license/). It does not depict BoldSync staff.
