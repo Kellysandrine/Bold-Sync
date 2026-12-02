@@ -638,7 +638,6 @@ h1, h2, h3, h4, p { margin-top: 0; }
 .proof-logo { width: clamp(128px, 14vw, 164px); height: 108px; }
 .proof-logo.proof-logo-wide { width: clamp(182px, 19vw, 230px); }
 .proof-logo img { width: calc(100% - 24px); height: 82px; filter: grayscale(1) contrast(.88) opacity(.86); }
-.proof-logo-kraft img { filter: none; }
 @media (prefers-reduced-motion: reduce) {
   .proof-logo { width: clamp(108px, 14vw, 164px); }
   .proof-logo.proof-logo-wide { width: clamp(148px, 19vw, 230px); }
