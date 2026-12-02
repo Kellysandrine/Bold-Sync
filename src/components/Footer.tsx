@@ -26,7 +26,7 @@ export default function Footer() {
           <span className="footer-label">Contact</span>
           <a href="mailto:info@boldsyncrw.com"><Mail size={14} style={{ display: 'inline', marginRight: 6, verticalAlign: '-2px' }} /> info@boldsyncrw.com</a>
           <Link to="/contact" className="btn btn-solid footer-cta">
-            Get a website quote
+            Contact us
             <span className="btn-icon"><ArrowUpRight size={16} /></span>
           </Link>
         </div>

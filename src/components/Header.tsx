@@ -11,21 +11,22 @@ export default function Header() {
       <Link className="brand-mark" to="/" aria-label="BoldSync home" onClick={closeMenu}>
         <img src="/images/boldsync-wordmark.webp" alt="BoldSync" />
       </Link>
-      <div className={`header-right ${menuOpen ? 'is-open' : ''}`}>
+      <div id="site-header-menu" className={`header-right ${menuOpen ? 'is-open' : ''}`}>
         <nav className={`main-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Main navigation">
           <NavLink to="/work" onClick={closeMenu}>Work</NavLink>
           <NavLink to="/services" onClick={closeMenu}>Services</NavLink>
           <NavLink to="/studio" onClick={closeMenu}>Studio</NavLink>
-          <NavLink to="/contact" onClick={closeMenu}>Contact</NavLink>
         </nav>
         <Link className="btn btn-solid header-cta" to="/contact" onClick={closeMenu}>
-          Get a website quote
+          Get a quote
           <span className="btn-icon"><ArrowUpRight size={16} /></span>
         </Link>
       </div>
       <button
         className="menu-toggle"
         type="button"
+        aria-controls="site-header-menu"
+        aria-expanded={menuOpen}
         aria-label={menuOpen ? 'Close menu' : 'Open menu'}
         onClick={() => setMenuOpen((open) => !open)}
       >

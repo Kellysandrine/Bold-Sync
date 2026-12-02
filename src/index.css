@@ -297,11 +297,11 @@ h1, h2, h3, h4, p { margin-top: 0; }
   .site-header { height: 64px; }
   .brand-mark img { height: 36px; }
   .menu-toggle { display: block; position: relative; z-index: 12; }
-  .site-header .header-right { align-items: flex-start; background: var(--cream); box-shadow: 0 18px 34px rgba(23,24,71,.14); flex-direction: column; gap: 24px; left: 0; opacity: 0; padding: 90px 6vw 34px; pointer-events: none; position: absolute; right: 0; top: 0; transform: translateY(-14px); transition: opacity .25s, transform .25s; }
-  .site-header .header-right.is-open { opacity: 1; pointer-events: auto; transform: translateY(0); }
+  .site-header .header-right { align-items: flex-start; background: var(--cream); box-shadow: 0 18px 34px rgba(23,24,71,.14); flex-direction: column; gap: 24px; left: 0; opacity: 0; padding: 90px 6vw 34px; pointer-events: none; position: absolute; right: 0; top: 0; transform: translateY(-14px); visibility: hidden; transition: opacity .25s, transform .25s; }
+  .site-header .header-right.is-open { opacity: 1; pointer-events: auto; transform: translateY(0); visibility: visible; }
   .main-nav { align-items: flex-start; flex-direction: column; gap: 20px; }
   .main-nav a { font-size: 17px; }
-  .header-cta { display: none; }
+  .header-cta { display: inline-flex; }
   .proof-inner { padding: 22px 22px; }
   .studio-intro { padding: 70px var(--gutter); }
   .services-band { padding: 80px var(--gutter); }
