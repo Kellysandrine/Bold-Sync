@@ -114,34 +114,32 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 5a. SHOWCASE PANEL */}
-      <section className="showcase-section">
+      {/* 5a. CLIENT EXPERIENCE */}
+      <section className="showcase-section" aria-labelledby="client-experience-title">
         <div className="showcase-inner">
+          <h2 className="h-display client-experience-title" id="client-experience-title">What it’s like to <span className="serif-em">work with us.</span></h2>
           <div className="showcase-points">
             <div className="showcase-point">
-              <span className="num">01</span>
-              <h3>Websites built to win customers</h3>
-              <p>Clear pages, fast loading, and a simple path from visitor to inquiry — designed mobile-first for how Rwanda browses.</p>
+              <h3>One point of contact</h3>
+              <p>Whether it’s a website, a shoot or a print run, you’ll talk to BoldSync. We coordinate the specialists needed for the job.</p>
             </div>
             <div className="showcase-point">
-              <span className="num">02</span>
-              <h3>Brands designed to be remembered</h3>
-              <p>Identity systems, social creative, and print collateral that make your business look as good as it works.</p>
+              <h3>Room to give feedback</h3>
+              <p>You’ll see what we’re making and have a chance to comment before it goes live, gets filmed, or goes to print.</p>
             </div>
             <div className="showcase-point">
-              <span className="num">03</span>
-              <h3>One team, start to launch</h3>
-              <p>You deal with one accountable team from first call to handover — with production partners brought in only where they add value.</p>
+              <h3>Work you can put to use</h3>
+              <p>We agree on the formats you need up front, from graphics for your social channels to files ready for the printer.</p>
             </div>
           </div>
         </div>
       </section>
 
       {/* 5b. PROCESS */}
-      <section className="process-section">
+      <section className="process-section homepage-process" aria-labelledby="homepage-process-title">
         <div className="section-heading" style={{ margin: '0 auto 54px', maxWidth: 1360 }}>
-          <span className="kicker-line">From brief to launch</span>
-          <h2 className="h-display" style={{ fontSize: 'clamp(38px, 4.6vw, 72px)' }}>A clear way<br /><span className="serif-em">forward.</span></h2>
+          <span className="kicker-line">From brief to delivery</span>
+          <h2 className="h-display" style={{ fontSize: 'clamp(38px, 4.6vw, 72px)' }} id="homepage-process-title">How we <span className="serif-em">work.</span></h2>
         </div>
         <div className="process-grid">
           {processSteps.map((step) => (
@@ -171,11 +169,12 @@ export default function Home() {
                   className={`faq-question ${openFaq === index ? 'open' : ''}`}
                   onClick={() => setOpenFaq(openFaq === index ? null : index)}
                   aria-expanded={openFaq === index}
+                  aria-controls={`home-faq-answer-${index}`}
                 >
                   {faq.question}
                   <Plus size={20} />
                 </button>
-                <div className={`faq-answer ${openFaq === index ? 'open' : ''}`}>
+                <div id={`home-faq-answer-${index}`} className={`faq-answer ${openFaq === index ? 'open' : ''}`} aria-hidden={openFaq !== index}>
                   <p>{faq.answer}</p>
                 </div>
               </div>

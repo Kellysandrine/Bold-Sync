@@ -89,19 +89,22 @@ export const selectedWork: WorkProject[] = [
   },
 ];
 
+export const replyPromise = 'We’ll reply within 24 hours to discuss your project and next steps.';
+
 export const processSteps = [
-  { step: 'Step 01', title: 'Discover', description: 'We learn about your business, your customers, and what your website needs to do. Together we agree on scope and what success looks like.' },
-  { step: 'Step 02', title: 'Plan', description: 'We map the pages, structure the content, and set a realistic timeline and budget before any design begins.' },
-  { step: 'Step 03', title: 'Design & Build', description: 'We design the layout and build the site in reviewable stages, so you see real progress early and often.' },
-  { step: 'Step 04', title: 'Launch & Handover', description: 'We put the site live, connect your domain and email, and hand over everything you need to update it with confidence.' },
+  { step: 'Step 01', title: 'Understand the brief', description: 'Tell us what you need, who it’s for, and when you need it. We’ll ask a few questions and agree on what the finished work should do.' },
+  { step: 'Step 02', title: 'Agree on the plan', description: 'We’ll set out what we’ll deliver, what we need from you, the timeline, and the quote in RWF before work starts.' },
+  { step: 'Step 03', title: 'Create and review', description: 'You’ll see designs, a working site, a video cut, or print proofs as appropriate. We’ll review your feedback before final production or launch.' },
+  { step: 'Step 04', title: 'Deliver the work', description: 'We’ll launch your site, hand over final brand or media files, or coordinate print delivery, depending on what we agreed.' },
 ];
 
 export const faqs = [
-  { question: 'How much does a website cost?', answer: 'Every project is scoped individually. The price depends on the number of pages, the features you need, and whether it\u2019s a new build or a redesign. Request a quote and we\u2019ll reply within two business days to confirm your scope and next steps.' },
-  { question: 'How long does a website take to build?', answer: 'Most business websites take between two and six weeks from kickoff to launch, depending on the scope and how quickly content and feedback are available.' },
-  { question: 'Can you update my existing website?', answer: 'Yes. We redesign existing websites on modern foundations while keeping your domain, content, and search presence intact wherever possible.' },
-  { question: 'Do you also handle branding, photography, and printing?', answer: 'We design brands, graphics, and social media creative directly in-house. For photography, video, and print runs, we direct the work and bring in trusted production partners so the final result matches the design.' },
-  { question: 'Will my website work on phones?', answer: 'Yes. Every website we build is designed mobile-first, since most of your customers in Rwanda will visit from a phone.' },
+  { question: 'What can I hire BoldSync for?', answer: 'We build and redesign websites and create brand identities, graphics, and social media designs in-house. We also direct photography and video and coordinate print production with trusted partners.' },
+  { question: 'Can I book just one service?', answer: 'Yes. You can hire us for one project, like a flyer, website redesign, photo shoot, video, or print run, or combine services if you need them to work together.' },
+  { question: 'How much does a project cost?', answer: 'We quote in RWF based on what you need. The cost can depend on the number of designs, pages, or videos, the shoot requirements, or the print quantity and finish.' },
+  { question: 'How long will it take?', answer: 'It depends on the work, how quickly content and feedback are available, and whether there’s a shoot or print run to schedule. We’ll agree on a timeline with you before we start.' },
+  { question: 'Who handles the photography, video, and printing?', answer: 'BoldSync directs the work and coordinates production with trusted specialists. You’ll still work with BoldSync on the brief, feedback, and handover.' },
+  { question: 'What should I send to get started?', answer: 'Tell us what you need and your ideal date. If you have a budget, existing files, a website link, or examples you like, include those too. ' + replyPromise },
 ];
 
 export const stats = [
@@ -132,5 +135,3 @@ export const clients = [
   { name: 'World Intermedia Network', url: '' },
   { name: 'MASS Tech Ltd', url: '' },
 ];
-
-export const replyPromise = 'We’ll reply within two business days to confirm your scope and next steps.';

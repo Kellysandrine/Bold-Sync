@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight, Target, Telescope } from 'lucide-react';
 import StudioPhoto from '@/components/StudioPhoto';
 import { fetchTeamValues, hasBackend, type TeamValue } from '@/lib/supabase';
-import { teamValues as fallbackValues, missionVision } from '@/data';
+import { teamValues as fallbackValues, missionVision, replyPromise } from '@/data';
 
 export default function Studio() {
   const [values, setValues] = useState<TeamValue[]>(fallbackValues as unknown as TeamValue[]);
@@ -31,7 +31,7 @@ export default function Studio() {
             <h2 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 'clamp(28px, 3.2vw, 46px)', letterSpacing: '-.04em', margin: '0 0 20px' }}>A creative agency for ambitious businesses.</h2>
             <p>We bring together three disciplines under one roof: web design &amp; development, creative direction, and branding &amp; printing. We design and build websites and create graphic design in-house, and collaborate with trusted production and print partners for photography, video, and print runs.</p>
             <Link className="btn btn-solid" to="/contact">
-              Get a website quote
+              Get a quote
               <span className="btn-icon"><ArrowUpRight size={16} /></span>
             </Link>
           </div>
@@ -68,10 +68,10 @@ export default function Studio() {
       <section className="final-cta">
         <div className="final-cta-inner">
           <span className="section-kicker">Let&apos;s work together</span>
-          <h2 className="h-display">Let&apos;s talk about<br /><span className="serif-em">your website.</span></h2>
-          <p>Tell us what you have in mind and we&apos;ll reply within two business days.</p>
+          <h2 className="h-display">Let&apos;s talk about<br /><span className="serif-em">your project.</span></h2>
+          <p>Tell us what you have in mind. {replyPromise}</p>
           <Link className="btn btn-light btn-lg" to="/contact">
-            Get a website quote
+            Get a quote
             <span className="btn-icon"><ArrowUpRight size={18} /></span>
           </Link>
         </div>

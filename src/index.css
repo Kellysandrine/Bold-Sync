@@ -148,12 +148,13 @@ h1, h2, h3, h4, p { margin-top: 0; }
 .work-more { display: flex; justify-content: center; margin-top: 54px; }
 
 /* === SHOWCASE PANEL === */
-.showcase-section { padding: 120px var(--gutter) 0; }
+.showcase-section { padding: clamp(58px, 8vw, 120px) var(--gutter) 0; }
 .showcase-inner { margin: 0 auto; max-width: 1360px; }
+.client-experience-title { margin: 0; font-size: clamp(34px, 4.2vw, 62px); }
 .showcase-media { border-radius: var(--radius-lg); overflow: hidden; position: relative; }
 .showcase-media img { display: block; height: 100%; object-fit: cover; width: 100%; }
 .showcase-caption { background: rgba(23,24,71,.82); border-radius: 100px; bottom: 18px; color: var(--cream); font-family: 'DM Mono', monospace; font-size: 11px; left: 18px; letter-spacing: .08em; padding: 9px 18px; position: absolute; text-transform: uppercase; }
-.showcase-points { display: grid; gap: 24px; grid-template-columns: repeat(3, 1fr); margin-top: 44px; }
+.showcase-points { display: grid; gap: 24px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: clamp(22px, 3vw, 44px); }
 .showcase-point { border-top: 1px solid var(--line); padding-top: 22px; }
 .showcase-point .num { color: var(--orange); font-family: 'DM Mono', monospace; font-size: 12px; }
 .showcase-point h3 { color: var(--navy); font-family: 'Space Grotesk', sans-serif; font-size: 19px; letter-spacing: -.03em; margin: 12px 0 8px; }
@@ -166,6 +167,11 @@ h1, h2, h3, h4, p { margin-top: 0; }
 .process-step { color: var(--orange); font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
 .process-card h3 { color: var(--navy); font-family: 'Space Grotesk', sans-serif; font-size: 22px; letter-spacing: -.04em; margin: 14px 0 10px; }
 .process-card p { color: #4c4d5c; font-size: 14px; line-height: 1.55; }
+
+@media (max-width: 520px) {
+  .homepage-process .process-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .homepage-process .process-card { padding: 20px; }
+}
 
 /* === FAQ === */
 .faq-section { padding: 0 var(--gutter) 120px; }
