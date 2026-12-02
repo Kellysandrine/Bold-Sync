@@ -9,7 +9,7 @@ export default function Header() {
   return (
     <header className="site-header">
       <Link className="brand-mark" to="/" aria-label="BoldSync home" onClick={closeMenu}>
-        <img src="/images/boldsync-wordmark.webp" alt="BoldSync" />
+        <img src="/images/boldsync-footer.webp" width={640} height={138} alt="BoldSync" />
       </Link>
       <div id="site-header-menu" className={`header-right ${menuOpen ? 'is-open' : ''}`}>
         <nav className={`main-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Main navigation">
