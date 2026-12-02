@@ -11,7 +11,7 @@ import { useState } from 'react';
 function QuoteButton({ light = false, large = false }: { light?: boolean; large?: boolean }) {
   return (
     <Link className={`btn ${light ? 'btn-light' : 'btn-solid'} ${large ? 'btn-lg' : ''}`} to="/contact">
-      Get a website quote
+      Get a quote
       <span className="btn-icon"><ArrowUpRight size={large ? 18 : 16} /></span>
     </Link>
   );
@@ -20,8 +20,6 @@ function QuoteButton({ light = false, large = false }: { light?: boolean; large?
 export default function Home() {
   const { content: selectedWork } = usePortfolio();
   const services = useServices();
-  const websiteProjects = selectedWork.filter((project) => project.group === 'Websites' && project.image);
-  const featuredWebsite = websiteProjects.find((project) => project.slug === 'mass-tech-ltd') ?? websiteProjects.find((project) => project.slug !== 'world-intermedia-network');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   return (
@@ -30,8 +28,8 @@ export default function Home() {
       <section className="home-hero" aria-labelledby="home-hero-title">
         <div className="home-hero-inner">
           <div className="home-hero-copy">
-            <h1 id="home-hero-title">Good work deserves <em>a better website.</em></h1>
-            <p>We build and redesign websites for businesses in Rwanda, so customers can see what you do and know how to reach you.</p>
+            <h1 id="home-hero-title">Make a stronger <em>first impression.</em></h1>
+            <p>We build websites and design brands and graphics for businesses in Rwanda. We also handle photography, video and print with trusted production partners.</p>
             <div className="home-hero-actions">
               <QuoteButton large />
               <a className="home-hero-work-link" href="#selected-work">
@@ -39,15 +37,6 @@ export default function Home() {
               </a>
             </div>
           </div>
-          {featuredWebsite && (
-            <Link className="home-hero-case" to={`/work/${featuredWebsite.slug}`} aria-label={`View the ${featuredWebsite.title} website project`}>
-              <img src={featuredWebsite.image} alt="" fetchPriority="high" decoding="async" />
-              <div className="home-hero-case-caption">
-                <div><strong>{featuredWebsite.title}</strong><span>Website design &amp; development</span></div>
-                <span className="home-hero-case-arrow" aria-hidden="true"><ArrowUpRight size={20} /></span>
-              </div>
-            </Link>
-          )}
         </div>
       </section>
 
@@ -199,7 +188,7 @@ export default function Home() {
       <section className="final-cta">
         <div className="final-cta-inner">
           <span className="section-kicker">Let&apos;s work together</span>
-          <h2 className="h-display">Let&apos;s talk about<br /><span className="serif-em">your website.</span></h2>
+          <h2 className="h-display">Let&apos;s talk about<br /><span className="serif-em">your project.</span></h2>
           <p>{replyPromise}</p>
           <QuoteButton large light />
         </div>
