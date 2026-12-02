@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, MapPin } from 'lucide-react';
+import { ArrowUpRight, Plus } from 'lucide-react';
 import { processSteps, faqs, replyPromise } from '@/data';
 import { usePortfolio, useServices } from '@/lib/siteContent';
 import ProjectVisual from '@/components/ProjectVisual';
@@ -7,7 +7,6 @@ import StudioPhoto from '@/components/StudioPhoto';
 import ClientReviews from '@/components/ClientReviews';
 import ClientMarquee from '@/components/ClientMarquee';
 import { useState } from 'react';
-import { Plus } from 'lucide-react';
 
 function QuoteButton({ light = false, large = false }: { light?: boolean; large?: boolean }) {
   return (
@@ -21,27 +20,39 @@ function QuoteButton({ light = false, large = false }: { light?: boolean; large?
 export default function Home() {
   const { content: selectedWork } = usePortfolio();
   const services = useServices();
+  const websiteProjects = selectedWork.filter((project) => project.group === 'Websites' && project.image);
+  const featuredWebsite = websiteProjects.find((project) => project.slug === 'world-intermedia-network') ?? websiteProjects[0];
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   return (
     <div id="top">
       {/* 1. HERO PANEL */}
-      <section className="hero-panel" aria-label="Introduction">
-        <div className="hero-bg" aria-hidden="true" />
-        <div className="hero-overlay" aria-hidden="true" />
-        <div className="hero-content">
-          <span className="hero-pill"><MapPin size={13} /> Creative agency · Kigali, Rwanda</span>
-          <div className="hero-copy-block">
-            <h1 className="hero-title">Where brands<br /><span className="serif-em">come alive.</span></h1>
-            <p className="hero-desc">We design and build websites for businesses in Rwanda, with branding and creative design to match.</p>
-            <div className="hero-actions">
+      <section className="home-hero" aria-labelledby="home-hero-title">
+        <div className={`home-hero-inner${featuredWebsite ? '' : ' home-hero-inner-copy-only'}`}>
+          <div className="home-hero-copy">
+            <h1 id="home-hero-title">Websites that turn visits into <em>inquiries.</em></h1>
+            <p>We build new websites and redesign existing ones for businesses in Rwanda. Show customers what you do and make it easy for them to get in touch.</p>
+            <div className="home-hero-actions">
               <QuoteButton large />
-              <a className="btn btn-light btn-lg" href="#selected-work">
-                Explore selected work
-                <span className="btn-icon"><ArrowUpRight size={18} /></span>
+              <a className="home-hero-work-link" href="#selected-work">
+                Explore our work <ArrowUpRight size={17} aria-hidden="true" />
               </a>
             </div>
           </div>
+          {featuredWebsite && (
+            <Link className="home-hero-case" to={`/work/${featuredWebsite.slug}`} aria-label={`View the ${featuredWebsite.title} website project`}>
+              <div className="home-hero-case-inner">
+                <div className="home-hero-browser">
+                  <span className="home-hero-browser-bar" aria-hidden="true"><i /><i /><i /></span>
+                  <img src={featuredWebsite.image} alt="" fetchPriority="high" decoding="async" />
+                </div>
+                <div className="home-hero-case-caption">
+                  <div><span>Featured website</span><strong>{featuredWebsite.title}</strong></div>
+                  <span className="home-hero-case-arrow" aria-hidden="true"><ArrowUpRight size={20} /></span>
+                </div>
+              </div>
+            </Link>
+          )}
         </div>
       </section>
 
