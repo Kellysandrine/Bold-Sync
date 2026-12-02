@@ -1,8 +1,44 @@
 {
   "rewrites": [
     {
-      "source": "/((?!assets/|images/|api/|sitemap[.]xml$|robots[.]txt$).*)",
-      "destination": "/index.html"
+      "source": "/services",
+      "destination": "/search-pages/services.html"
+    },
+    {
+      "source": "/work",
+      "destination": "/search-pages/work.html"
+    },
+    {
+      "source": "/studio",
+      "destination": "/search-pages/studio.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/search-pages/contact.html"
+    },
+    {
+      "source": "/work/world-intermedia-network",
+      "destination": "/search-pages/work--world-intermedia-network.html"
+    },
+    {
+      "source": "/work/mass-tech-ltd",
+      "destination": "/search-pages/work--mass-tech-ltd.html"
+    },
+    {
+      "source": "/work/biuty-app",
+      "destination": "/search-pages/work--biuty-app.html"
+    },
+    {
+      "source": "/work/biuty-app-effortless-hair-braiding",
+      "destination": "/search-pages/work--biuty-app-effortless-hair-braiding.html"
+    },
+    {
+      "source": "/work/biuty-app-on-demand-booking",
+      "destination": "/search-pages/work--biuty-app-on-demand-booking.html"
+    },
+    {
+      "source": "/((?!assets/|images/|api/|search-pages/|sitemap[.]xml$|robots[.]txt$|favicon[.]png$).+)",
+      "destination": "/search-pages/fallback.html"
     }
   ]
 }
