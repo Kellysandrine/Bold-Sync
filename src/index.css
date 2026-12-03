@@ -621,11 +621,12 @@ h1, h2, h3, h4, p { margin-top: 0; }
   border-radius: var(--radius-lg);
   padding: clamp(26px, 4vw, 54px) clamp(14px, 3.2vw, 44px);
 }
-.client-reviews-inner { max-width: 1120px; margin: auto; }
+.client-reviews-inner { max-width: 1360px; margin: auto; }
+.client-reviews + .faq-section { padding-top: clamp(28px, 4vw, 60px); }
 .client-reviews-heading { text-align: center; margin-bottom: clamp(20px, 2.6vw, 32px); }
 .client-reviews-heading .kicker-line { justify-content: center; }
 .client-reviews-heading .h-display { margin: 8px 0 0; font-size: clamp(34px, 4vw, 52px); line-height: 1.04; }
-.client-reviews-carousel { --review-gap: clamp(14px, 2.4vw, 30px); }
+.client-reviews-carousel { --review-gap: clamp(12px, 1.5vw, 22px); }
 .client-reviews-carousel[data-single="true"] { max-width: 580px; margin-inline: auto; }
 .client-reviews-viewport {
   margin: -12px;
@@ -652,6 +653,7 @@ h1, h2, h3, h4, p { margin-top: 0; }
   display: grid;
   gap: 13px;
 }
+.client-review[data-parked] { height: 0; min-height: 0; padding-block: 0; border-block-width: 0; visibility: hidden; overflow: hidden; }
 .client-review-icon { color: #b75634; }
 .client-review blockquote { margin: 0; }
 .client-review blockquote p {
@@ -704,8 +706,15 @@ h1, h2, h3, h4, p { margin-top: 0; }
 }
 .client-review-buttons button:hover { background: #f6e5dc; border-color: #b75634; }
 .client-review-buttons button:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+@media (min-width: 1024px) {
+  .client-review { padding: clamp(16px, 1.6vw, 24px); gap: 12px; }
+  .client-review blockquote p { font-size: clamp(15px, 1.13vw, 17px); }
+  .client-review-initials { flex-basis: clamp(34px, 3vw, 42px); }
+}
 @media (max-width: 690px) {
+  .client-review { gap: 12px; border-radius: 16px; }
   .client-review blockquote p { font-size: 16px; }
+  .client-review-controls { margin-top: 13px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .client-reviews-track.is-moving { transition: none; }

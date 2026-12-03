@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Pause, Play, Quote } from 'lucide-react';
 import { fetchClientReviews, hasBackend, type ClientReview } from '@/lib/supabase';
 
 const NARROW = '(max-width: 690px)';
+const WIDE = '(min-width: 1024px)';
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 const ROTATION_DELAY = 10000;
 
@@ -20,11 +21,11 @@ function useMediaMatch(query: string) {
   return matches;
 }
 
-function ReviewCard({ item, tone, hidden }: { item: ClientReview; tone: number; hidden: boolean }) {
+function ReviewCard({ item, tone, hidden, parked }: { item: ClientReview; tone: number; hidden: boolean; parked: boolean }) {
   const initials = item.reviewer.trim().split(/\s+/).slice(0, 2).map((word) => Array.from(word)[0]).join('');
 
   return (
-    <figure className="client-review" data-tone={tone} aria-hidden={hidden || undefined}>
+    <figure className="client-review" data-tone={tone} data-parked={parked || undefined} aria-hidden={hidden || undefined}>
       <Quote className="client-review-icon" size={22} aria-hidden="true" />
       <blockquote><p>{item.quote}</p></blockquote>
       <figcaption>
@@ -46,21 +47,23 @@ function ReviewCarousel({ reviews, perView, reducedMotion }: {
   const count = reviews.length;
   const canLoop = count > perView;
   const wrap = (index: number) => (index + count) % count;
-  const [cursor, setCursor] = useState({ index: 0, moving: false });
+  const [cursor, setCursor] = useState({ index: 0, moving: false, direction: 1 });
   const [paused, setPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [pageHidden, setPageHidden] = useState(() => document.hidden);
+  const [inView, setInView] = useState(false);
+  const viewport = useRef<HTMLDivElement>(null);
   const moving = useRef(false);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 
   const position = canLoop ? perView + cursor.index : 0;
-  const playing = canLoop && !reducedMotion && !paused && !hovered && !pageHidden;
+  const playing = canLoop && !reducedMotion && !paused && !hovered && !pageHidden && inView;
 
   useLayoutEffect(() => {
     moving.current = false;
     setCursor((prev) => {
       const index = (prev.index + count) % count;
-      return prev.moving || index !== prev.index ? { index, moving: false } : prev;
+      return prev.moving || index !== prev.index ? { ...prev, index, moving: false } : prev;
     });
   }, [count, perView]);
 
@@ -70,27 +73,37 @@ function ReviewCarousel({ reviews, perView, reducedMotion }: {
     return () => document.removeEventListener('visibilitychange', update);
   }, []);
 
+  useEffect(() => {
+    if (!viewport.current || !('IntersectionObserver' in window)) {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.15 });
+    observer.observe(viewport.current);
+    return () => observer.disconnect();
+  }, []);
+
   const go = (direction: 1 | -1) => {
     if (!canLoop || moving.current) return;
     if (reducedMotion) {
-      setCursor((prev) => ({ index: wrap(prev.index + direction), moving: false }));
+      setCursor((prev) => ({ index: wrap(prev.index + direction), moving: false, direction }));
       return;
     }
     moving.current = true;
-    setCursor((prev) => ({ index: prev.index + direction, moving: true }));
+    setCursor((prev) => ({ index: prev.index + direction, moving: true, direction }));
   };
 
   const finishMove = () => {
     if (!moving.current) return;
     moving.current = false;
-    setCursor((prev) => ({ index: (prev.index + count) % count, moving: false }));
+    setCursor((prev) => ({ ...prev, index: (prev.index + count) % count, moving: false }));
   };
 
   useEffect(() => {
     if (!cursor.moving) return;
     const timer = window.setTimeout(() => {
       moving.current = false;
-      setCursor((prev) => ({ index: (prev.index + count) % count, moving: false }));
+      setCursor((prev) => ({ ...prev, index: (prev.index + count) % count, moving: false }));
     }, 560);
     return () => window.clearTimeout(timer);
   }, [count, cursor.moving]);
@@ -99,7 +112,7 @@ function ReviewCarousel({ reviews, perView, reducedMotion }: {
     if (!playing || cursor.moving) return;
     const timer = window.setTimeout(() => {
       moving.current = true;
-      setCursor((prev) => ({ index: prev.index + 1, moving: true }));
+      setCursor((prev) => ({ index: prev.index + 1, moving: true, direction: 1 }));
     }, ROTATION_DELAY);
     return () => window.clearTimeout(timer);
   }, [playing, cursor.index, cursor.moving, perView]);
@@ -133,9 +146,16 @@ function ReviewCarousel({ reviews, perView, reducedMotion }: {
     ...originals,
     ...originals.slice(0, perView).map((slide) => ({ ...slide, key: `after-${slide.key}` })),
   ] : originals;
-  const first = wrap(cursor.index) + 1;
-  const last = wrap(cursor.index + perView - 1) + 1;
-  const status = perView === 1 ? `Review ${first} of ${count}` : `Reviews ${first} and ${last} of ${count}`;
+  const visibleNumbers = Array.from({ length: perView }, (_, offset) => wrap(cursor.index + offset) + 1);
+  const first = visibleNumbers[0];
+  const last = visibleNumbers[perView - 1];
+  const status = perView === 1
+    ? `Review ${first} of ${count}`
+    : first < last
+      ? `Reviews ${first}–${last} of ${count}`
+      : `Reviews ${visibleNumbers.slice(0, -1).join(', ')} and ${last} of ${count}`;
+  const isShowing = (trackIndex: number, start: number) => trackIndex >= start && trackIndex < start + perView;
+  const previousPosition = position - cursor.direction;
   const trackStyle = { '--review-position': -position, '--review-per-view': perView } as CSSProperties;
 
   return (
@@ -152,6 +172,7 @@ function ReviewCarousel({ reviews, perView, reducedMotion }: {
     >
       <div
         className="client-reviews-viewport"
+        ref={viewport}
         onPointerEnter={(event) => { if (event.pointerType === 'mouse') setHovered(true); }}
         onPointerLeave={(event) => { if (event.pointerType === 'mouse') setHovered(false); }}
         onTouchStart={canLoop ? (event) => {
@@ -173,7 +194,8 @@ function ReviewCarousel({ reviews, perView, reducedMotion }: {
             <ReviewCard
               item={item}
               tone={index % 3}
-              hidden={canLoop && (trackIndex < position || trackIndex >= position + perView)}
+              hidden={canLoop && !isShowing(trackIndex, position)}
+              parked={canLoop && !isShowing(trackIndex, position) && !(cursor.moving && isShowing(trackIndex, previousPosition))}
               key={key}
             />
           ))}
@@ -200,6 +222,7 @@ function ReviewCarousel({ reviews, perView, reducedMotion }: {
 export default function ClientReviews() {
   const [reviews, setReviews] = useState<ClientReview[]>([]);
   const narrow = useMediaMatch(NARROW);
+  const wide = useMediaMatch(WIDE);
   const reducedMotion = useMediaMatch(REDUCED_MOTION);
 
   useEffect(() => {
@@ -212,7 +235,7 @@ export default function ClientReviews() {
   }, []);
 
   if (!reviews.length) return null;
-  const perView = narrow ? 1 : Math.min(2, reviews.length);
+  const perView = Math.min(narrow ? 1 : wide ? 4 : 2, reviews.length);
 
   return (
     <section className="client-reviews" aria-labelledby="client-reviews-heading">
