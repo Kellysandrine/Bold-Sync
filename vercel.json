@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/website-packages",
+      "destination": "/search-pages/website-packages.html"
+    },
+    {
       "source": "/services",
       "destination": "/search-pages/services.html"
     },

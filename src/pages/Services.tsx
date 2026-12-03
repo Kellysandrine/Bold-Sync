@@ -27,6 +27,7 @@ export default function Services() {
           <p>We design and build websites for businesses in Rwanda. When you need branding, content or print to match, we can help with that too.</p>
           <div className="service-masthead-actions">
             <a className="btn btn-solid" href="#web-design-development">Explore website services <span className="btn-icon"><ArrowUpRight size={16} /></span></a>
+            <Link className="btn btn-ghost" to="/website-packages">Compare website packages <span className="btn-icon"><ArrowUpRight size={16} aria-hidden="true" /></span></Link>
           </div>
         </div>
         <figure className="service-masthead-proof">
