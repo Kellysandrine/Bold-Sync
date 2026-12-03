@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type TouchEvent } from 'react';
-import { ChevronLeft, ChevronRight, Pause, Play, Quote } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, Play, Quote, X } from 'lucide-react';
 import { fetchClientReviews, hasBackend, type ClientReview } from '@/lib/supabase';
 
 const NARROW = '(max-width: 690px)';
 const WIDE = '(min-width: 1024px)';
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 const ROTATION_DELAY = 10000;
+const EXCERPT_LIMIT = 155;
 
 function useMediaMatch(query: string) {
   const [matches, setMatches] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches);
@@ -21,13 +22,45 @@ function useMediaMatch(query: string) {
   return matches;
 }
 
-function ReviewCard({ item, tone, hidden, parked }: { item: ClientReview; tone: number; hidden: boolean; parked: boolean }) {
+function reviewExcerpt(quote: string) {
+  const compact = quote.trim().replace(/\s+/gu, ' ');
+  const characters = Array.from(compact);
+  if (characters.length <= EXCERPT_LIMIT) return null;
+  const prefix = characters.slice(0, EXCERPT_LIMIT).join('');
+  const sentences = [...prefix.matchAll(/[.!?](?=\s)/gu)];
+  const last = sentences[sentences.length - 1]?.index;
+  if (last !== undefined && last >= 75) return prefix.slice(0, last + 1);
+  const wordBoundary = prefix.lastIndexOf(' ');
+  return (wordBoundary > 0 ? prefix.slice(0, wordBoundary) : prefix).trimEnd() + '…';
+}
+
+function ReviewCard({ item, tone, hidden, parked, onReadMore }: {
+  item: ClientReview;
+  tone: number;
+  hidden: boolean;
+  parked: boolean;
+  onReadMore: (review: ClientReview, opener: HTMLButtonElement) => void;
+}) {
   const initials = item.reviewer.trim().split(/\s+/).slice(0, 2).map((word) => Array.from(word)[0]).join('');
+
+  const excerpt = reviewExcerpt(item.quote);
 
   return (
     <figure className="client-review" data-tone={tone} data-parked={parked || undefined} aria-hidden={hidden || undefined}>
-      <Quote className="client-review-icon" size={22} aria-hidden="true" />
-      <blockquote><p>{item.quote}</p></blockquote>
+      <Quote className="client-review-icon" size={19} aria-hidden="true" />
+      <div className="client-review-body">
+        <blockquote><p>{excerpt ?? item.quote}</p></blockquote>
+        {excerpt && (
+          <button
+            className="client-review-read-more"
+            type="button"
+            disabled={hidden}
+            aria-label={'Read more: ' + item.reviewer + "'s review"}
+            aria-haspopup="dialog"
+            onClick={(event) => onReadMore(item, event.currentTarget)}
+          >Read more <ChevronRight size={15} aria-hidden="true" /></button>
+        )}
+      </div>
       <figcaption>
         <span className="client-review-initials" aria-hidden="true">{initials}</span>
         <span>
@@ -52,12 +85,16 @@ function ReviewCarousel({ reviews, perView, reducedMotion }: {
   const [hovered, setHovered] = useState(false);
   const [pageHidden, setPageHidden] = useState(() => document.hidden);
   const [inView, setInView] = useState(false);
+  const [selectedReview, setSelectedReview] = useState<ClientReview | null>(null);
+  const reviewDialog = useRef<HTMLDialogElement>(null);
+  const dialogClose = useRef<HTMLButtonElement>(null);
+  const dialogOpener = useRef<HTMLButtonElement | null>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const moving = useRef(false);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 
   const position = canLoop ? perView + cursor.index : 0;
-  const playing = canLoop && !reducedMotion && !paused && !hovered && !pageHidden && inView;
+  const playing = canLoop && !reducedMotion && !paused && !hovered && !pageHidden && inView && !selectedReview;
 
   useLayoutEffect(() => {
     moving.current = false;
@@ -82,6 +119,27 @@ function ReviewCarousel({ reviews, perView, reducedMotion }: {
     observer.observe(viewport.current);
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    const dialog = reviewDialog.current;
+    if (selectedReview && dialog && !dialog.open) {
+      dialog.showModal();
+      dialogClose.current?.focus();
+    }
+  }, [selectedReview]);
+
+  function openReview(item: ClientReview, opener: HTMLButtonElement) {
+    dialogOpener.current = opener;
+    setSelectedReview(item);
+  }
+
+  function afterReviewClose() {
+    setSelectedReview(null);
+    const opener = dialogOpener.current;
+    dialogOpener.current = null;
+    if (opener?.isConnected && !opener.disabled && !opener.closest('[aria-hidden="true"]')) opener.focus({ preventScroll: true });
+    else viewport.current?.focus({ preventScroll: true });
+  }
 
   const go = (direction: 1 | -1) => {
     if (!canLoop || moving.current) return;
@@ -123,7 +181,7 @@ function ReviewCarousel({ reviews, perView, reducedMotion }: {
   }
 
   function handleKeys(event: KeyboardEvent<HTMLDivElement>) {
-    if (!canLoop || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+    if (reviewDialog.current?.open || !canLoop || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
     event.preventDefault();
     goManually(event.key === 'ArrowLeft' ? -1 : 1);
   }
@@ -173,6 +231,7 @@ function ReviewCarousel({ reviews, perView, reducedMotion }: {
       <div
         className="client-reviews-viewport"
         ref={viewport}
+        tabIndex={-1}
         onPointerEnter={(event) => { if (event.pointerType === 'mouse') setHovered(true); }}
         onPointerLeave={(event) => { if (event.pointerType === 'mouse') setHovered(false); }}
         onTouchStart={canLoop ? (event) => {
@@ -196,6 +255,7 @@ function ReviewCarousel({ reviews, perView, reducedMotion }: {
               tone={index % 3}
               hidden={canLoop && !isShowing(trackIndex, position)}
               parked={canLoop && !isShowing(trackIndex, position) && !(cursor.moving && isShowing(trackIndex, previousPosition))}
+              onReadMore={openReview}
               key={key}
             />
           ))}
@@ -215,6 +275,31 @@ function ReviewCarousel({ reviews, perView, reducedMotion }: {
           </div>
         </div>
       )}
+      <dialog
+        className="client-review-dialog"
+        ref={reviewDialog}
+        onClose={afterReviewClose}
+        onClick={(event) => { if (event.target === event.currentTarget) reviewDialog.current?.close(); }}
+        aria-labelledby="client-review-dialog-title"
+      >
+        {selectedReview && (
+          <div className="client-review-dialog-content">
+            <header className="client-review-dialog-head">
+              <div>
+                <span className="kicker-line">Client review</span>
+                <h3 id="client-review-dialog-title">{selectedReview.reviewer}</h3>
+                {(selectedReview.role || selectedReview.company) && (
+                  <p>{[selectedReview.role, selectedReview.company].filter(Boolean).join(', ')}</p>
+                )}
+              </div>
+              <button ref={dialogClose} type="button" onClick={() => reviewDialog.current?.close()} aria-label="Close full review">
+                <X size={22} aria-hidden="true" />
+              </button>
+            </header>
+            <blockquote><p>{selectedReview.quote}</p></blockquote>
+          </div>
+        )}
+      </dialog>
     </div>
   );
 }
