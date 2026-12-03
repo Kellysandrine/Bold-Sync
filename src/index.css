@@ -619,7 +619,7 @@ h1, h2, h3, h4, p { margin-top: 0; }
   background: var(--soft);
   margin: 0 var(--gutter);
   border-radius: var(--radius-lg);
-  padding: clamp(26px, 4vw, 54px) clamp(14px, 3.2vw, 44px);
+  padding: clamp(24px, 3.2vw, 44px) clamp(14px, 3.2vw, 44px);
 }
 .client-reviews-inner { max-width: 1360px; margin: auto; }
 .client-reviews + .faq-section { padding-top: clamp(28px, 4vw, 60px); }
@@ -649,13 +649,14 @@ h1, h2, h3, h4, p { margin-top: 0; }
   border-radius: 20px;
   box-shadow: 0 4px 12px #1517460c;
   margin: 0;
-  padding: clamp(17px, 2.25vw, 29px);
+  padding: clamp(16px, 2vw, 24px);
   display: grid;
   grid-template-rows: auto 1fr auto;
-  gap: 13px;
+  gap: 10px;
 }
 .client-review[data-parked] { height: 0; min-height: 0; padding-block: 0; border-block-width: 0; visibility: hidden; overflow: hidden; }
 .client-review-icon { color: #b75634; }
+.client-review-body { min-width: 0; }
 .client-review blockquote { margin: 0; }
 .client-review blockquote p {
   color: #373847;
@@ -665,6 +666,24 @@ h1, h2, h3, h4, p { margin-top: 0; }
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
+.client-review-read-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin: 2px 0 0;
+  padding: 0 3px 0 0;
+  min-height: 34px;
+  border: 0;
+  background: transparent;
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.client-review-read-more:hover { color: #8b3a25; }
+.client-review-read-more:focus-visible, .client-review-dialog-head button:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; border-radius: 4px; }
 .client-review figcaption {
   display: flex;
   align-items: center;
@@ -680,7 +699,7 @@ h1, h2, h3, h4, p { margin-top: 0; }
 .client-review-initials {
   display: grid;
   place-items: center;
-  flex: 0 0 clamp(38px, 4vw, 50px);
+  flex: 0 0 clamp(34px, 3.2vw, 42px);
   aspect-ratio: 1;
   border-radius: 50%;
   background: #f6e5dc;
@@ -707,8 +726,49 @@ h1, h2, h3, h4, p { margin-top: 0; }
 }
 .client-review-buttons button:hover { background: #f6e5dc; border-color: #b75634; }
 .client-review-buttons button:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+.client-review-dialog {
+  color: var(--navy);
+  background: #fff;
+  border: 1px solid #e9e3dd;
+  border-radius: 20px;
+  width: min(620px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  overscroll-behavior: contain;
+  overflow: auto;
+  box-shadow: 0 20px 70px #15174640;
+}
+.client-review-dialog::backdrop { background: #15174675; }
+.client-review-dialog-content { padding: clamp(17px, 4.5vw, 34px); }
+.client-review-dialog-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: start;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 18px;
+  overflow-wrap: anywhere;
+}
+.client-review-dialog-head h3 { margin: 10px 0 0; font-size: clamp(23px, 4.7vw, 33px); line-height: 1.15; }
+.client-review-dialog-head p { color: #4c4d5c; margin: 4px 0 0; font-size: 14px; }
+.client-review-dialog-head button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--navy);
+  cursor: pointer;
+}
+.client-review-dialog blockquote { margin: 0; }
+.client-review-dialog blockquote p { margin: 0; font-size: 16px; line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; }
 @media (min-width: 1024px) {
-  .client-review { padding: clamp(16px, 1.6vw, 24px); gap: 12px; }
+  .client-review { padding: clamp(15px, 1.55vw, 22px); }
   .client-review blockquote p { font-size: clamp(15px, 1.13vw, 17px); }
   .client-review-initials { flex-basis: clamp(34px, 3vw, 42px); }
 }
@@ -716,6 +776,7 @@ h1, h2, h3, h4, p { margin-top: 0; }
   .client-reviews-track { align-items: flex-start; }
   .client-review { gap: 12px; border-radius: 16px; }
   .client-review blockquote p { font-size: 16px; }
+  .client-review-read-more { min-height: 44px; }
   .client-review-controls { margin-top: 13px; }
 }
 @media (prefers-reduced-motion: reduce) {
