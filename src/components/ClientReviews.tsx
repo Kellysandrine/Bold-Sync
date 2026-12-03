@@ -149,11 +149,11 @@ function ReviewCarousel({ reviews, perView, reducedMotion }: {
       onFocusCapture={(event) => {
         if (event.target.matches(':focus-visible')) setPaused(true);
       }}
-      onPointerEnter={(event) => { if (event.pointerType === 'mouse') setHovered(true); }}
-      onPointerLeave={(event) => { if (event.pointerType === 'mouse') setHovered(false); }}
     >
       <div
         className="client-reviews-viewport"
+        onPointerEnter={(event) => { if (event.pointerType === 'mouse') setHovered(true); }}
+        onPointerLeave={(event) => { if (event.pointerType === 'mouse') setHovered(false); }}
         onTouchStart={canLoop ? (event) => {
           const start = event.touches[0];
           setPaused(true);
