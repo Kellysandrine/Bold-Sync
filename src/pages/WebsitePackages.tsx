@@ -6,27 +6,29 @@ import './website-packages.css';
 export default function WebsitePackages() {
   return (
     <div className="web-packages">
-      <section className="web-pkg-hero">
-        <div className="web-pkg-wrap">
-          <p className="web-pkg-kicker">BoldSync website packages</p>
-          <h1 className="h-display">What should your <span className="serif-em">website do?</span></h1>
-          <p>Start with a professional home for your business, build a site that brings in inquiries, or choose one you can update yourself. Available for new websites and redesigns.</p>
-          <a className="btn btn-solid web-pkg-button" href="#compare-packages">Compare packages</a>
-        </div>
-      </section>
-
       <section className="web-pkg-wrap web-pkg-section" id="compare-packages" aria-labelledby="package-title">
-        <h2 className="h-display" id="package-title">Three ways to build with us.</h2>
-        <p className="web-pkg-intro">Starting prices are in RWF for design and development. We confirm the scope and final price before work starts.</p>
+        <header className="web-pkg-heading">
+          <div>
+            <p className="web-pkg-kicker">BoldSync website packages</p>
+            <h1 className="h-display" id="package-title"><span>Plans &amp;</span><br />Pricing</h1>
+          </div>
+          <p className="web-pkg-intro">Three options for new websites and redesigns. Prices are in RWF for a one-time design and build. We confirm your scope and final quote before work starts.</p>
+        </header>
         <div className="web-pkg-grid">
           {websitePackages.map((pkg) => (
-            <article key={pkg.id} className={'web-pkg-card' + (pkg.recommended ? ' web-pkg-featured' : '')}>
-              <p className="web-pkg-card-label">{pkg.recommended ? <span>Recommended for service businesses</span> : pkg.title}</p>
-              <h3>{pkg.name}</h3>
-              <p className="web-pkg-price"><span>From</span><strong>{formatStartingPrice(pkg.price)}</strong></p>
-              <p>{pkg.description}</p>
+            <article key={pkg.id} className={'web-pkg-card web-pkg-' + pkg.id + (pkg.recommended ? ' web-pkg-featured' : '')}>
+              <div className="web-pkg-card-inner">
+                <div className="web-pkg-card-copy">
+                  <div className="web-pkg-card-meta"><h2>{pkg.name}</h2>{pkg.recommended && <span>Recommended</span>}</div>
+                  <p className="web-pkg-card-title">{pkg.title}</p>
+                  <p className="web-pkg-card-description">{pkg.description}</p>
+                </div>
+                <div className="web-pkg-card-buy">
+                  <p className="web-pkg-price"><span>From</span><strong>{formatStartingPrice(pkg.price)}</strong></p>
+                  <Link aria-label={'Request a quote for ' + pkg.name} className={'btn web-pkg-button ' + (pkg.recommended ? 'btn-solid' : 'btn-ghost')} to={'/contact?package=' + pkg.id}>Request a quote</Link>
+                </div>
+              </div>
               <ul>{pkg.includes.map((item) => <li key={item}><Check size={16} aria-hidden="true" /><span>{item}</span></li>)}</ul>
-              <Link aria-label={'Request a quote for ' + pkg.name} className={'btn web-pkg-button ' + (pkg.recommended ? 'btn-solid' : 'btn-ghost')} to={'/contact?package=' + pkg.id}>Request a quote</Link>
             </article>
           ))}
         </div>
