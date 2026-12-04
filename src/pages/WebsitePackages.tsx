@@ -4,7 +4,7 @@ import { formatStartingPrice, websitePackages } from '@/lib/websitePackages';
 import './website-packages.css';
 
 const comparisonRows = [
-  { label: 'Starting price (RWF)', value: (pkg: (typeof websitePackages)[number]) => new Intl.NumberFormat('en').format(pkg.price) },
+  { label: 'Starting price (excl. tax)', value: (pkg: (typeof websitePackages)[number]) => new Intl.NumberFormat('en').format(pkg.price) },
   { label: 'How customers reach you', value: (pkg: (typeof websitePackages)[number]) => pkg.inquiry },
   { label: 'Website visitor tracking', value: (pkg: (typeof websitePackages)[number]) => pkg.analytics },
   { label: 'Make your own updates', value: (pkg: (typeof websitePackages)[number]) => pkg.selfEditing },
@@ -22,7 +22,7 @@ export default function WebsitePackages() {
           </div>
           <p className="web-pkg-intro"><strong>What should your website do for your business?</strong> Choose based on how customers find you, what you need to quote a job, and who’ll keep the site updated.</p>
         </header>
-        <p className="web-pkg-price-note">For new sites and redesigns. One-time design and build prices in RWF. We confirm scope and your final quote before work starts.</p>
+        <p className="web-pkg-price-note">For new sites and redesigns. One-time design and build prices in RWF, excluding tax. We confirm scope, applicable tax and your final total before work starts.</p>
         <div className="web-pkg-grid">
           {websitePackages.map((pkg) => (
             <article key={pkg.id} className={'web-pkg-card web-pkg-' + pkg.id + (pkg.recommended ? ' web-pkg-featured' : '')}>
@@ -33,7 +33,7 @@ export default function WebsitePackages() {
                   <p className="web-pkg-card-description">{pkg.description}</p>
                 </div>
                 <div className="web-pkg-card-buy">
-                  <p className="web-pkg-price"><span>From</span><strong>{formatStartingPrice(pkg.price)}</strong></p>
+                  <p className="web-pkg-price"><span>From</span><strong>{formatStartingPrice(pkg.price)}</strong><span>excl. tax</span></p>
                   <Link className={'btn web-pkg-button ' + (pkg.recommended ? 'btn-solid' : 'btn-ghost')} to={'/contact?package=' + pkg.id}>{pkg.quoteLabel}</Link>
                 </div>
               </div>
