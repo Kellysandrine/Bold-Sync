@@ -15,8 +15,8 @@ const iso=()=>new Date().toISOString();
 const cash=(v:unknown):v is number=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=0&&v<=1e9;
 const dateLabel=(v:string)=>new Intl.DateTimeFormat('en-GB',{dateStyle:'long',timeZone:'Africa/Kigali'}).format(new Date(v));
 type Snapshot={version:string;company:string;name:string;packageId:keyof typeof packages;scope:string;items:string[];timing:string;amount:number;tax:number;total:number;deposit:number;balance:number;clauses:string[][];excluded:string;checklist:string[];bank:Bank;issuer:string};
-type Row={id:string;reference:string;created_by:string;created_at:string;expires_at:string;snapshot:Snapshot;recipient_email:string;requested_package:string|null;accepted_at:string|null;accepted_name:string|null;pdf_base64:string|null;email_status:string;deposit_confirmed_at:string|null;deposit_transfer_reference:string|null;materials_confirmed_at:string|null;kickoff_date:string|null;kickoff_email_sent_at:string|null};
-const fields='id,reference,created_by,created_at,expires_at,snapshot,recipient_email,requested_package,accepted_at,accepted_name,email_status,deposit_confirmed_at,deposit_transfer_reference,materials_confirmed_at,kickoff_date,kickoff_email_sent_at';
+type Row={id:string;reference:string;created_by:string;created_at:string;expires_at:string;snapshot:Snapshot;recipient_email:string;requested_package:string|null;accepted_at:string|null;accepted_name:string|null;pdf_base64:string|null;email_status:string;deposit_confirmed_at:string|null;deposit_transfer_reference:string|null;materials_confirmed_at:string|null;kickoff_date:string|null;kickoff_recorded_at:string|null;kickoff_email_sent_at:string|null};
+const fields='id,reference,created_by,created_at,expires_at,snapshot,recipient_email,requested_package,accepted_at,accepted_name,email_status,deposit_confirmed_at,deposit_transfer_reference,materials_confirmed_at,kickoff_date,kickoff_recorded_at,kickoff_email_sent_at';
 function view(r:Row,admin=false){
  const {bank,...safe}=r.snapshot;
  return {id:r.id,reference:r.reference,expiresAt:r.expires_at,quote:safe,recipient:admin?r.recipient_email:undefined,requestedPackage:r.requested_package,acceptedAt:r.accepted_at,emailStatus:r.email_status,depositConfirmedAt:r.deposit_confirmed_at,materialsConfirmedAt:r.materials_confirmed_at,kickoffDate:r.kickoff_date,kickoffEmailSentAt:r.kickoff_email_sent_at,
@@ -39,11 +39,15 @@ Deno.serve(async(req)=>{
   if(!url||!key||!anon)return json(503,{error:'Agreement storage is not configured.'});
   const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
   const table=()=>db.from('website_agreements');
-  const mailer=async(r:Row,kind:'agreement'|'kickoff')=>{
+  const mailer=async(r:Row,kind:'agreement'|'kickoff'|'admin-approved'|'admin-change')=>{
     const apiKey=Deno.env.get('RESEND_API_KEY'),from=Deno.env.get('BOLDSYNC_FROM_EMAIL');
     if(!apiKey||!from)return {status:'unconfigured'};
     // The recipient is the one on the issued quote, not a client-supplied destination.
-    const data=kind==='agreement'?{
+    const internal=kind==='admin-approved'||kind==='admin-change';
+    const data=internal?{
+     subject:(kind==='admin-approved'?'Website quote approved | ':'Website package change requested | ')+r.reference,
+     text:(kind==='admin-approved'?'A client approved the quote. Review the saved agreement and wait for the cleared deposit.':'A client requested a different package. Open Agreements to review and issue a revised quote.')+'\n\nReference: '+r.reference+'\nOpen BoldSync Admin: https://www.boldsyncrw.com/admin/agreements',
+    }:kind==='agreement'?{
      subject:'Your BoldSync website agreement | '+r.reference,
      text:'Thank you for approving '+r.reference+'. Your approved agreement is attached. Your project is awaiting the 50% deposit. Use the bank details in the agreement and include '+r.reference+' as your transfer reference.\n\nTo prepare for kickoff:\n'+r.snapshot.checklist.map(x=>'- '+x).join('\n')+'\n\nWe will confirm the start date once the transfer and materials are received. Please do not email passwords.',
      attachments:[{filename:r.reference+'.pdf',content:r.pdf_base64}],
@@ -52,7 +56,7 @@ Deno.serve(async(req)=>{
      text:'We’ve confirmed your deposit and project materials for '+r.reference+'. Your kickoff date is '+dateLabel(r.kickoff_date+'T12:00:00Z')+'.',
     };
     try{
-     const sent=await fetch('https://api.resend.com/emails',{method:'POST',signal:AbortSignal.timeout(9000),headers:{Authorization:'Bearer '+apiKey,'Content-Type':'application/json','Idempotency-Key':kind+'-'+r.id},body:JSON.stringify({from,to:[r.recipient_email],reply_to:'info@boldsyncrw.com',...data})});
+     const sent=await fetch('https://api.resend.com/emails',{method:'POST',signal:AbortSignal.timeout(9000),headers:{Authorization:'Bearer '+apiKey,'Content-Type':'application/json','Idempotency-Key':kind+'-'+r.id},body:JSON.stringify({from,to:[internal?'info@boldsyncrw.com':r.recipient_email],reply_to:'info@boldsyncrw.com',...data})});
      if(!sent.ok)return {status:'needs_review'};
      const reply=await sent.json();
      return {status:'sent',id:typeof reply.id==='string'?reply.id:undefined};
@@ -102,6 +106,13 @@ Deno.serve(async(req)=>{
    const {data,error}=await table().select(fields+(d.action==='admin-pdf'||d.action==='admin-resend'?',pdf_base64':'')).eq('id',d.id).eq('created_by',adminId).maybeSingle();
    if(error||!data)return json(404,{error:'Quote not found.'});
    const r=data as unknown as Row;
+   if(d.action==='admin-rotate-link'){
+    if(r.accepted_at||Date.parse(r.expires_at)<=Date.now())return json(409,{error:'Only a current, unapproved quote link can be replaced.'});
+    const token=toHex(crypto.getRandomValues(new Uint8Array(32)));
+    const changed=await table().update({token_hash:await digest(token)}).eq('id',r.id).eq('created_by',adminId).is('accepted_at',null).gt('expires_at',iso()).select(fields).maybeSingle();
+    if(changed.error||!changed.data)return json(409,{error:'The quote changed before its link could be replaced.'});
+    return json(200,{record:view(changed.data as unknown as Row,true),path:'/website-quote#'+token});
+   }
    if(!r.accepted_at)return json(409,{error:'Wait for the client’s approval.'});
    if(d.action==='admin-pdf')return json(200,{pdf:r.pdf_base64,filename:r.reference+'.pdf'});
    if(d.action==='admin-resend'){
@@ -109,6 +120,17 @@ Deno.serve(async(req)=>{
     if(Date.now()-Date.parse(r.accepted_at)>23*3600000&&r.email_status==='needs_review')return json(409,{error:'Check provider delivery manually before resending this older agreement.'});
     const sent=await mailer(r,'agreement');await table().update({email_status:sent.status,email_provider_id:sent.id??null}).eq('id',r.id).neq('email_status','sent');
     return json(200,{record:view({...r,email_status:sent.status},true)});
+   }
+   if(d.action==='admin-retry-kickoff-email'){
+    if(!r.kickoff_date||!r.kickoff_recorded_at)return json(409,{error:'Confirm the kickoff date first.'});
+    if(r.kickoff_email_sent_at)return json(200,{record:view(r,true)});
+    if(Date.now()-Date.parse(r.kickoff_recorded_at)>23*3600000)return json(409,{error:'Check sender delivery history before resending this older kickoff message.'});
+    const retry=await mailer(r,'kickoff');
+    if(retry.status!=='sent')return json(502,{error:'Email delivery still is not confirmed. The stored kickoff date did not change.'});
+    const sentAt=iso();
+    const marked=await table().update({kickoff_email_sent_at:sentAt}).eq('id',r.id).select(fields).maybeSingle();
+    if(marked.error||!marked.data)return json(503,{error:'Email was accepted, but the confirmation could not be saved. Refresh before retrying.'});
+    return json(200,{record:view(marked.data as unknown as Row,true)});
    }
    const patch:Record<string,unknown>={};
    if(d.action==='admin-deposit'){
@@ -126,7 +148,7 @@ Deno.serve(async(req)=>{
     const time=new Date(k+'T12:00:00.000Z');
     if(!/^\d{4}-\d\d-\d\d$/.test(k)||!Number.isFinite(+time)||time.toISOString().slice(0,10)!==k||+time<Date.now()-24*3600000)
       return json(422,{error:'Choose a valid kickoff date.'});
-    patch.kickoff_date=k;
+    patch.kickoff_date=k;patch.kickoff_recorded_at=iso();
    }else return json(404,{error:'Unknown admin action.'});
    const guard=d.action==='admin-deposit'?'deposit_confirmed_at':d.action==='admin-materials'?'materials_confirmed_at':'kickoff_date';
    const saved=await table().update(patch).eq('id',r.id).eq('created_by',adminId).is(guard,null).select(fields).maybeSingle();
@@ -143,7 +165,8 @@ Deno.serve(async(req)=>{
   }
   if(typeof d.token!=='string'||!tokenRegex.test(d.token))return json(404,{error:'Invalid quote link.'});
   // Keep the large PDF out of ordinary views and away from anyone without this link.
-  const {data,error}=await table().select(fields+(d.action==='pdf'?',pdf_base64':'')).eq('token_hash',await digest(d.token)).maybeSingle();
+  const tokenHash=await digest(d.token);
+  const {data,error}=await table().select(fields+(d.action==='pdf'?',pdf_base64':'')).eq('token_hash',tokenHash).maybeSingle();
   if(error||!data)return json(404,{error:'Quote link is unavailable.'});
   const row=data as unknown as Row;
   if(!row.accepted_at&&Date.parse(row.expires_at)<=Date.now())return json(410,{error:'This quote expired. Ask BoldSync for a current copy.'});
@@ -152,9 +175,13 @@ Deno.serve(async(req)=>{
   if(d.action==='request-change'){
    if(row.accepted_at)return json(409,{error:'Approved terms cannot be changed here. Ask BoldSync for a written amendment.'});
    if(mail(d.email)!==row.recipient_email||typeof d.packageId!=='string'||!Object.hasOwn(packages,d.packageId)||d.packageId===row.snapshot.packageId)return json(422,{error:'Use the email on the quote and choose a different package.'});
-   const result=await table().update({requested_package:d.packageId}).eq('id',row.id).is('accepted_at',null).gt('expires_at',iso()).select(fields).maybeSingle();
+   if(row.requested_package===d.packageId)return json(200,{record:view(row)});
+   if(row.requested_package)return json(409,{error:'A package change is already pending. Ask BoldSync if it needs to be updated.'});
+   const result=await table().update({requested_package:d.packageId}).eq('id',row.id).eq('token_hash',tokenHash).is('accepted_at',null).is('requested_package',null).gt('expires_at',iso()).select(fields).maybeSingle();
    if(result.error||!result.data)return json(409,{error:'Quote changed. Refresh your link.'});
-   return json(200,{record:view(result.data as unknown as Row)});
+   const revised=result.data as unknown as Row;
+   await mailer(revised,'admin-change');
+   return json(200,{record:view(revised)});
   }
   if(d.action!=='approve')return json(404,{error:'Unknown quote action.'});
   if(row.accepted_at)return json(200,{record:view(row)});
@@ -164,10 +191,10 @@ Deno.serve(async(req)=>{
   const at=iso(),s=row.snapshot;
   const doc:AgreementDoc={date:dateLabel(row.created_at),company:s.company,person:name,email,name:s.name,ref:row.reference,scope:s.scope,items:s.items,timing:s.timing,amount:s.amount,tax:s.tax,deposit:s.deposit,balance:s.balance,expires:dateLabel(row.expires_at),acceptedAt:at,bank:s.bank,issuer:s.issuer,clauses:s.clauses};
   const pdf=await renderAgreement(doc);
-  const saved=await table().update({accepted_at:at,accepted_name:name,pdf_base64:pdf}).eq('id',row.id).is('accepted_at',null).is('requested_package',null).gt('expires_at',at).select(fields).maybeSingle();
+  const saved=await table().update({accepted_at:at,accepted_name:name,pdf_base64:pdf}).eq('id',row.id).eq('token_hash',tokenHash).is('accepted_at',null).is('requested_package',null).gt('expires_at',at).select(fields).maybeSingle();
   if(saved.error||!saved.data)return json(409,{error:'Approval was not recorded. Reopen the quote to verify its status.'});
   const approved=saved.data as unknown as Row;
-  const sent=await mailer({...approved,pdf_base64:pdf},'agreement');
+  const [sent]=await Promise.all([mailer({...approved,pdf_base64:pdf},'agreement'),mailer(approved,'admin-approved')]);
   await table().update({email_status:sent.status,email_provider_id:sent.id??null}).eq('id',row.id).neq('email_status','sent');
   return json(200,{record:view({...approved,email_status:sent.status})});
  }catch{return json(503,{error:'Agreement service unavailable. Verify the quote status before retrying.'});}

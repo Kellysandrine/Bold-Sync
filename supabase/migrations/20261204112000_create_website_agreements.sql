@@ -18,6 +18,7 @@ create table public.website_agreements (
   deposit_transfer_reference text,
   materials_confirmed_at timestamptz,
   kickoff_date date,
+  kickoff_recorded_at timestamptz,
   kickoff_email_sent_at timestamptz,
   check ((accepted_at is null and accepted_name is null and pdf_base64 is null)
       or (accepted_at is not null and accepted_name is not null and pdf_base64 is not null)),

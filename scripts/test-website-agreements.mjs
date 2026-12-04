@@ -9,7 +9,7 @@ const sql=new PGlite();
 await sql.exec('create role anon;create role authenticated;create role service_role;');
 await sql.exec(await readFile('supabase/migrations/20261204112000_create_website_agreements.sql','utf8'));
 const uid='c4a3aa50-7731-4bd1-a4b0-383959cf8d65';
-const messages=[],docs=[];
+const messages=[],docs=[];let failKickoff=true;
 const env={SUPABASE_URL:'https://example.invalid',SUPABASE_SERVICE_ROLE_KEY:'TEST_SERVICE',SUPABASE_ANON_KEY:'TEST_ANON',BOLDSYNC_AGREEMENT_ADMIN_EMAILS:'owner@example.test',BOLDSYNC_BANK_NAME:'Bank Test',BOLDSYNC_BANK_HOLDER:'Holder Test',BOLDSYNC_BANK_ACCOUNT:'TEST000',BOLDSYNC_AGREEMENT_PROVIDER:'Provider Test',RESEND_API_KEY:'MOCK',BOLDSYNC_FROM_EMAIL:'studio@example.test'};
 const validIdent=x=>{assert.match(x,/^[a-z0-9_,]+$/);return x;};
 class Chain {
@@ -46,7 +46,7 @@ let run;
 const sandbox={Deno:{serve:f=>{run=f;},env:{get:k=>env[k]}},createClient,Request,Response,Intl,Date,TextEncoder,Uint8Array,crypto:webcrypto,AbortSignal,
  clauses:[['Scope','Changes require approval.']],extras:'Hosting is separate.',
  renderAgreement:async d=>{docs.push(d);return 'JVBERi0xLjQ=';},
- fetch:async(_url,o)=>{messages.push({...JSON.parse(o.body),key:o.headers['Idempotency-Key']});return Response.json({id:'fake-message-id'});}
+ fetch:async(_url,o)=>{const key=o.headers['Idempotency-Key'];messages.push({...JSON.parse(o.body),key});if(failKickoff&&key.startsWith('kickoff-')){failKickoff=false;return Response.json({error:'test'}, {status:502});}return Response.json({id:'fake-message-id'});}
 };
 vm.runInNewContext(js,sandbox);
 const call=async(action,fields={},jwt='TEST_ADMIN',origin='https://www.boldsyncrw.com')=>{
@@ -57,17 +57,26 @@ const params={packageId:'business',company:'Demo Company',recipient:'client@exam
 assert.equal((await call('admin-issue',params,'TEST_OTHER')).status,403);
 assert.equal((await call('admin-issue',params,'')).status,401);
 assert.equal((await call('admin-issue',params,'TEST_ADMIN','https://other.example.test')).status,403);
-const one=await call('admin-issue',params);assert.equal(one.status,201,one.error);const token=one.path.split('#')[1],id=one.record.id;
+const one=await call('admin-issue',params);assert.equal(one.status,201,one.error);let token=one.path.split('#')[1];const id=one.record.id;
 assert.equal(one.record.quote.timing,'3 weeks from cleared deposit and receipt of the agreed project materials');
 assert.equal(one.record.quote.amount,550000);assert.equal(one.record.quote.tax,44001);assert.equal(one.record.quote.total,594001);assert.equal(one.record.quote.deposit,297001);assert.equal(one.record.quote.balance,297000);
 assert.equal((await call('view',{token})).record.bank,undefined);
 assert.equal((await call('view',{token:'0'.repeat(64)})).status,404);
+const rotation=await call('admin-rotate-link',{id});
+assert.equal(rotation.status,200,rotation.error);
+assert.equal(rotation.record.reference,one.record.reference);
+assert.equal((await call('view',{token})).status,404);
+token=rotation.path.split('#')[1];
 const approve={token,reference:one.record.reference,name:'Test Signer',email:params.recipient,consent:true};
 assert.equal((await call('approve',{...approve,email:'wrong@example.test'})).status,422);
 assert.equal((await call('pdf',{token})).status,409);
 assert.equal((await call('admin-deposit',{id,matched:true,transferReference:'test'})).status,409);
 let result=await call('request-change',{token,email:params.recipient,packageId:'starter'});
 assert.equal(result.status,200,result.error);
+assert.equal((await call('request-change',{token,email:params.recipient,packageId:'starter'})).status,200);
+assert.equal(messages.filter(x=>x.key.startsWith('admin-change-')).length,1);
+assert.equal(messages[0].to[0],'info@boldsyncrw.com');
+assert.doesNotMatch(messages[0].text,new RegExp(token));
 assert.equal((await call('approve',approve)).status,409);
 const revised=await call('admin-issue',{...params,packageId:'starter',previousId:id});
 assert.equal(revised.status,201,revised.error);
@@ -77,16 +86,19 @@ const accept={...approve,token:newToken,reference:revised.record.reference};
 result=await call('approve',accept); assert.equal(result.status,200,result.error);
 assert.equal(result.record.depositConfirmedAt,null);
 assert.equal(result.record.bank.name,'Bank Test');
-assert.equal(messages.length,1);assert.equal(messages[0].to[0],params.recipient);assert.equal(messages[0].attachments[0].content,'JVBERi0xLjQ=');
+assert.equal(messages.length,3);const agreementMessage=messages.find(x=>x.key.startsWith('agreement-'));assert.equal(agreementMessage.to[0],params.recipient);assert.equal(agreementMessage.attachments[0].content,'JVBERi0xLjQ=');assert.equal(messages.find(x=>x.key.startsWith('admin-approved-')).to[0],'info@boldsyncrw.com');
 assert.equal(docs[0].amount,550000);assert.equal(docs[0].tax,44001);
 assert.equal((await call('pdf',{token:newToken})).pdf,'JVBERi0xLjQ=');
-assert.equal((await call('approve',accept)).status,200);assert.equal(messages.length,1);
+assert.equal((await call('approve',accept)).status,200);assert.equal(messages.length,3);
+assert.equal((await call('admin-rotate-link',{id:newId})).status,409);
 assert.equal((await call('admin-kickoff',{id:newId,date:'2040-01-02'})).status,409);
 assert.equal((await call('admin-deposit',{id:newId,matched:false,transferReference:'test'})).status,422);
 assert.equal((await call('admin-deposit',{id:newId,matched:true,transferReference:'test'})).status,200);
 assert.equal((await call('admin-materials',{id:newId,received:true})).status,200);
-assert.equal((await call('admin-kickoff',{id:newId,date:'2040-01-02'})).status,200);
-assert.equal(messages.length,2);
+const kickoff=await call('admin-kickoff',{id:newId,date:'2040-01-02'});assert.equal(kickoff.status,200);assert.equal(kickoff.record.kickoffDate,'2040-01-02');assert.equal(kickoff.record.kickoffEmailSentAt,null);
+const retry=await call('admin-retry-kickoff-email',{id:newId});assert.equal(retry.status,200,retry.error);assert.equal(retry.record.kickoffDate,'2040-01-02');assert.ok(retry.record.kickoffEmailSentAt);
+assert.equal((await call('admin-retry-kickoff-email',{id:newId})).status,200);
+assert.equal(messages.length,5);assert.equal(messages[3].key,messages[4].key);
 assert.equal((await sql.query("select has_table_privilege('anon','website_agreements','select') allowed")).rows[0].allowed,false);
 await sql.close();
-console.log('Passed: permissions, 3-week timeline, tax and deposit math, revision, expiry, saved approval/PDF, email idempotency, manual deposit and gated kickoff.');
+console.log('Passed: permissions, 3-week timeline, tax and deposit math, revision, expiry, saved approval/PDF, email idempotency, manual deposit, gated kickoff, link rotation, notices and kickoff email recovery.');
