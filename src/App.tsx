@@ -7,6 +7,7 @@ import ScrollToTop from '@/components/ScrollToTop';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import Home from '@/pages/Home';
 import Services from '@/pages/Services';
+import WebsitePackages from '@/pages/WebsitePackages';
 import Studio from '@/pages/Studio';
 import Work from '@/pages/Work';
 import ProjectDetail from '@/pages/ProjectDetail';
@@ -58,6 +59,7 @@ function App() {
               <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/services" element={<Services />} />
+                <Route path="/website-packages" element={<WebsitePackages />} />
                 <Route path="/studio" element={<Studio />} />
                 <Route path="/work" element={<Work />} />
                 <Route path="/work/:slug" element={<ProjectDetail />} />

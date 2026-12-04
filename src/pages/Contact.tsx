@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { ArrowUpRight, Check, Clock, Mail, MapPin, Phone } from 'lucide-react';
-import { useSearchParams } from 'react-router-dom';
-import { quoteOptions } from '@/lib/quoteOptions';
+import { Link, useSearchParams } from 'react-router-dom';
+import { quoteOptions, websiteQuoteOptions } from '@/lib/quoteOptions';
+import { formatStartingPrice, websitePackages } from '@/lib/websitePackages';
 import { replyPromise } from '@/data';
 import { hasBackend, submitContactMessage } from '@/lib/supabase';
 
@@ -10,7 +11,10 @@ const phone = '+250 786 761 225';
 
 export default function Contact() {
   const [params] = useSearchParams();
-  const requestedService = quoteOptions.find((option) => option === params.get('service')) ?? '';
+  const requestedPackage = websitePackages.find((item) => item.id === params.get('package'));
+  const allowedServices: readonly string[] = requestedPackage ? websiteQuoteOptions : quoteOptions;
+  const requestedService = allowedServices.find((option) => option === params.get('service')) ?? '';
+  const emailHref = `mailto:${inbox}` + (requestedPackage ? `?subject=${encodeURIComponent('Website quote: ' + requestedPackage.name)}` : '');
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -28,10 +32,14 @@ export default function Contact() {
       setError('Enter your name, email, service and project details.');
       return;
     }
+    if (!allowedServices.includes(service)) {
+      setError('Please choose one of the available services.');
+      return;
+    }
     setSubmitting(true);
     setError('');
     const details = [
-      ['Service', service], ['Phone', value('phone')], ['Subject', value('subject')],
+      ['Service', service], ['Website package', requestedPackage?.name], ['Phone', value('phone')], ['Subject', value('subject')],
       ['Budget (RWF)', value('budget')], ['Timeline', value('timeline')],
       ['Current website', value('existing_website')],
     ].filter(([, detail]) => detail).map(([label, detail]) => `${label}: ${detail}`);
@@ -61,7 +69,8 @@ export default function Contact() {
           <div className="contact-form-wrap">
             <h2>Get a free quote</h2>
             <p className="contact-intro">Tell us what you need. Fields marked * are required.</p>
-            {!hasBackend && <p className="contact-intro" role="status">Online inquiries are unavailable in this preview. <a href={`mailto:${inbox}`}>Email BoldSync instead.</a></p>}
+            {requestedPackage && <p className="contact-intro"><strong>Selected package:</strong> {requestedPackage.name} (from {formatStartingPrice(requestedPackage.price)}). Choose New website or Website redesign below. <Link to="/contact">Need a different service?</Link></p>}
+            {!hasBackend && <p className="contact-intro" role="status">Online inquiries are unavailable in this preview. <a href={emailHref}>Email BoldSync instead.</a></p>}
             {submitted ? (
               <div className="form-success" role="status">
                 <span className="success-icon"><Check size={22} aria-hidden="true" /></span>
@@ -81,9 +90,9 @@ export default function Contact() {
                 </div>
                 <label>
                   <span>Service of interest *</span>
-                  <select required name="project_type" key={requestedService} defaultValue={requestedService}>
+                  <select required name="project_type" key={`${requestedPackage?.id ?? 'general'}:${requestedService}`} defaultValue={requestedService}>
                     <option value="" disabled>Select a service</option>
-                    {quoteOptions.map((option) => <option key={option}>{option}</option>)}
+                    {allowedServices.map((option) => <option key={option}>{option}</option>)}
                   </select>
                 </label>
                 <div className="form-row">
@@ -127,7 +136,7 @@ export default function Contact() {
             </div>
             <div className="contact-aside-item">
               <span className="contact-icon"><Mail size={18} aria-hidden="true" /></span>
-              <div><h3>Email us</h3><a href={`mailto:${inbox}`}>{inbox}</a></div>
+              <div><h3>Email us</h3><a href={emailHref}>{inbox}</a></div>
             </div>
             <div className="contact-aside-item">
               <span className="contact-icon"><MapPin size={18} aria-hidden="true" /></span>
