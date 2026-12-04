@@ -22,7 +22,6 @@ export default function WebsitePackages() {
           </div>
           <p className="web-pkg-intro"><strong>What should your website do for your business?</strong> Choose based on how customers find you, what you need to quote a job, and who’ll keep the site updated.</p>
         </header>
-        <p className="web-pkg-price-note">For new sites and redesigns. One-time design and build prices in RWF, excluding tax. We confirm scope, applicable tax and your final total before work starts.</p>
         <div className="web-pkg-grid">
           {websitePackages.map((pkg) => (
             <article key={pkg.id} className={'web-pkg-card web-pkg-' + pkg.id + (pkg.recommended ? ' web-pkg-featured' : '')}>
