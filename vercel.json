@@ -25,6 +25,10 @@
       "destination": "/search-pages/work--world-intermedia-network.html"
     },
     {
+      "source": "/work/kraft-society",
+      "destination": "/search-pages/work--kraft-society.html"
+    },
+    {
       "source": "/work/mass-tech-ltd",
       "destination": "/search-pages/work--mass-tech-ltd.html"
     },

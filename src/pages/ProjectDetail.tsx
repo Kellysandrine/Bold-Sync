@@ -11,6 +11,10 @@ const previousVideoSlugs: Record<string, string> = {
   'rusam-home-service': 'biuty-app-on-demand-booking',
 };
 
+const liveProjectSites: Record<string, string | undefined> = {
+  'kraft-society': 'https://kraftsociety.com/',
+};
+
 const biutyBriefs: Record<string, string> = {
   'biuty-app': 'Show first-time customers how to book, pay and earn loyalty points in the BIUTY app.',
   'biuty-app-effortless-hair-braiding': 'Show how the app can help a customer find and book a braider, using one appointment to tell the story.',
@@ -31,6 +35,7 @@ export default function ProjectDetail() {
   }
 
   const hasVideo = Boolean(parseVimeoUrl(project.videoUrl));
+  const liveProjectSite = liveProjectSites[project.slug];
   const brief = project.brief || biutyBriefs[project.slug];
   const otherProjects = projects.filter((item) => item.slug !== project.slug);
   const sameGroup = project.group ? otherProjects.filter((item) => item.group === project.group) : [];
@@ -68,6 +73,7 @@ export default function ProjectDetail() {
         <div className="project-story">
           {brief && <div className="project-copy-block"><h2>The brief</h2><p>{brief}</p></div>}
           <div className="project-copy-block"><h2>What we did</h2><p>{project.scope || project.description}</p></div>
+          {liveProjectSite && <a className="btn btn-ghost" href={liveProjectSite} target="_blank" rel="noopener noreferrer">Visit the live KRAFT store <span className="btn-icon"><ArrowUpRight size={16} aria-hidden="true" /></span></a>}
           <Link className="btn btn-solid" to="/contact">
             {hasVideo ? 'Get a video project quote' : project.group === 'Websites' ? 'Get a website quote' : 'Get a project quote'}
             <span className="btn-icon"><ArrowUpRight size={16} /></span>
