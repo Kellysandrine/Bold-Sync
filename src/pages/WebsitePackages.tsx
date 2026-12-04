@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { Check, ChevronDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { formatStartingPrice, websitePackages } from '@/lib/websitePackages';
 import './website-packages.css';
@@ -10,7 +10,7 @@ export default function WebsitePackages() {
         <header className="web-pkg-heading">
           <div>
             <p className="web-pkg-kicker">BoldSync website packages</p>
-            <h1 className="h-display" id="package-title"><span>Plans &amp;</span><br />Pricing</h1>
+            <h1 className="h-display" id="package-title"><span>Plans &amp;</span><br />{' '}Pricing</h1>
           </div>
           <p className="web-pkg-intro"><strong>What should your website do for your business?</strong> Choose based on how customers find you, what you need to quote a job, and who’ll keep the site updated.</p>
         </header>
@@ -29,7 +29,11 @@ export default function WebsitePackages() {
                   <Link className={'btn web-pkg-button ' + (pkg.recommended ? 'btn-solid' : 'btn-ghost')} to={'/contact?package=' + pkg.id}>{pkg.quoteLabel}</Link>
                 </div>
               </div>
-              <ul>{pkg.includes.map((item) => <li key={item}><Check size={16} aria-hidden="true" /><span>{item}</span></li>)}</ul>
+              <ul className="web-pkg-desktop-includes">{pkg.includes.map((item) => <li key={item}><Check size={16} aria-hidden="true" /><span>{item}</span></li>)}</ul>
+              <details className="web-pkg-mobile-includes">
+                <summary aria-label={'What’s included in ' + pkg.name}>What’s included <ChevronDown size={16} aria-hidden="true" /></summary>
+                <ul>{pkg.includes.map((item) => <li key={item}><Check size={16} aria-hidden="true" /><span>{item}</span></li>)}</ul>
+              </details>
             </article>
           ))}
         </div>
