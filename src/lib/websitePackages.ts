@@ -2,6 +2,10 @@ export const websitePackages = [
   {
     id: 'starter',
     name: 'Starter Website',
+    shortName: 'Starter',
+    inquiry: 'Phone, WhatsApp or simple form',
+    analytics: 'Not included',
+    selfEditing: 'Not included',
     title: 'Make it easy to find and contact you.',
     quoteLabel: 'Get a Starter quote',
     price: 350000,
@@ -13,6 +17,10 @@ export const websitePackages = [
   {
     id: 'business',
     name: 'Business Website',
+    shortName: 'Business',
+    inquiry: 'Tailored quote form',
+    analytics: 'Basic tracking setup',
+    selfEditing: 'Not included',
     title: 'Get inquiries you can actually quote.',
     quoteLabel: 'Get a Business quote',
     price: 550000,
@@ -24,6 +32,10 @@ export const websitePackages = [
   {
     id: 'self-editing',
     name: 'Business Website + Self-Editing',
+    shortName: 'Self-Editing',
+    inquiry: 'Tailored quote form',
+    analytics: 'Basic tracking setup',
+    selfEditing: 'Editor for agreed sections + handover',
     title: 'Make your own updates after launch.',
     quoteLabel: 'Get a Self-Editing quote',
     price: 850000,

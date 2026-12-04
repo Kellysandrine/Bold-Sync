@@ -3,6 +3,14 @@ import { Link } from 'react-router-dom';
 import { formatStartingPrice, websitePackages } from '@/lib/websitePackages';
 import './website-packages.css';
 
+const comparisonRows = [
+  { label: 'Starting price (RWF)', value: (pkg: (typeof websitePackages)[number]) => new Intl.NumberFormat('en').format(pkg.price) },
+  { label: 'How customers reach you', value: (pkg: (typeof websitePackages)[number]) => pkg.inquiry },
+  { label: 'Website visitor tracking', value: (pkg: (typeof websitePackages)[number]) => pkg.analytics },
+  { label: 'Make your own updates', value: (pkg: (typeof websitePackages)[number]) => pkg.selfEditing },
+  { label: 'Pages included', value: (pkg: (typeof websitePackages)[number]) => `Up to ${pkg.pages}` },
+] as const;
+
 export default function WebsitePackages() {
   return (
     <div className="web-packages">
@@ -37,6 +45,28 @@ export default function WebsitePackages() {
             </article>
           ))}
         </div>
+        <section className="web-pkg-comparison" aria-labelledby="web-pkg-comparison-title">
+          <h2 id="web-pkg-comparison-title">Compare what you get.</h2>
+          <p>Stick with Starter if a call or WhatsApp is enough. Choose Business if you need specific details to quote a job. Go with Self-Editing if you’ll be updating services or projects regularly.</p>
+          <div className="web-pkg-table-frame">
+            <table aria-labelledby="web-pkg-comparison-title" role="table">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <td className="web-pkg-table-corner" role="cell" aria-hidden="true" />
+                  {websitePackages.map((pkg) => <th className={pkg.recommended ? 'web-pkg-table-featured' : undefined} scope="col" role="columnheader" key={pkg.id}>{pkg.shortName}</th>)}
+                </tr>
+              </thead>
+              <tbody role="rowgroup">
+                {comparisonRows.map((row) => (
+                  <tr role="row" key={row.label}>
+                    <th scope="row" role="rowheader">{row.label}</th>
+                    {websitePackages.map((pkg) => <td role="cell" className={pkg.recommended ? 'web-pkg-table-featured' : undefined} key={pkg.id}>{row.value(pkg)}</td>)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
         <div className="web-pkg-notes">
           <div>
             <h3>Included in every package</h3>

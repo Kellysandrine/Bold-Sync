@@ -25,10 +25,7 @@ export default function Services() {
           <span className="section-kicker">Services · Kigali, Rwanda</span>
           <h1 className="h-display" id="service-page-title">Websites that help customers <span className="serif-em">choose you.</span></h1>
           <p>We design and build websites for businesses in Rwanda. When you need branding, content or print to match, we can help with that too.</p>
-          <div className="service-masthead-actions">
-            <a className="btn btn-solid" href="#web-design-development">Explore website services <span className="btn-icon"><ArrowUpRight size={16} /></span></a>
-            <Link className="btn btn-ghost" to="/website-packages">Compare website packages <span className="btn-icon"><ArrowUpRight size={16} aria-hidden="true" /></span></Link>
-          </div>
+          <a className="btn btn-solid" href="#web-design-development">Explore website services <span className="btn-icon"><ArrowUpRight size={16} aria-hidden="true" /></span></a>
         </div>
         <figure className="service-masthead-proof">
           <div className="service-browser-chrome" aria-hidden="true"><span /><span /><span /></div>
@@ -63,6 +60,9 @@ export default function Services() {
                 </article>
               );
             })}
+          </div>
+          <div className="service-package-action">
+            <Link className="btn btn-ghost" to="/website-packages">View website packages <span className="btn-icon"><ArrowUpRight size={16} aria-hidden="true" /></span></Link>
           </div>
           {websiteDeliverables && websiteDeliverables.length > 0 && (
             <div className="service-includes">
