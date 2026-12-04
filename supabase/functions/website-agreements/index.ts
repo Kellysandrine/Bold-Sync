@@ -162,8 +162,8 @@ Deno.serve(async(req)=>{
   if(email!==row.recipient_email||!name||d.consent!==true||d.reference!==row.reference)return json(422,{error:'Enter the email on the quote, your full name and confirm your authority to approve.'});
   if(row.requested_package)return json(409,{error:'A package change is pending. Wait for BoldSync to issue the revised quote.'});
   const at=iso(),s=row.snapshot;
-  const doc:AgreementDoc={date:dateLabel(row.created_at),company:s.company,person:name,email,name:s.name,ref:row.reference,scope:s.scope,items:s.items,timing:s.timing,amount:s.amount,tax:s.tax,deposit:s.deposit,balance:s.balance,expires:dateLabel(row.expires_at),acceptedAt:at,bank:s.bank};
-  const pdf=await renderAgreement({...doc,issuer:s.issuer,clauses:s.clauses});
+  const doc:AgreementDoc={date:dateLabel(row.created_at),company:s.company,person:name,email,name:s.name,ref:row.reference,scope:s.scope,items:s.items,timing:s.timing,amount:s.amount,tax:s.tax,deposit:s.deposit,balance:s.balance,expires:dateLabel(row.expires_at),acceptedAt:at,bank:s.bank,issuer:s.issuer,clauses:s.clauses};
+  const pdf=await renderAgreement(doc);
   const saved=await table().update({accepted_at:at,accepted_name:name,pdf_base64:pdf}).eq('id',row.id).is('accepted_at',null).is('requested_package',null).gt('expires_at',at).select(fields).maybeSingle();
   if(saved.error||!saved.data)return json(409,{error:'Approval was not recorded. Reopen the quote to verify its status.'});
   const approved=saved.data as unknown as Row;

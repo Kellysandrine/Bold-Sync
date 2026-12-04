@@ -11,7 +11,7 @@
   'Review the private preview and send up to two consolidated rounds of feedback.',
   'After testing and written approval, BoldSync completes the agreed handover. The remaining balance is due within seven days of completion and handover.'
  ];
- const money=n=>'RWF '+new Intl.NumberFormat('en').format(n);
+ const money=(n:number)=>'RWF '+new Intl.NumberFormat('en').format(n);
 
  const late='If the remaining balance is not paid within 7 days of project completion and handover, interest of 5% per week applies to the outstanding balance until full payment is received.';
  export const clauses = [
@@ -37,7 +37,7 @@
     ['space'],['body','Service Provider:'],['bold',s.issuer+' (BoldSync)'],['body','Email: '+contact],['body','Phone: '+phone],
     ['space'],['body','Collectively referred to as “the Parties.”'],
     ['head','1. Project Overview'],['body','The Service Provider will design, develop and deliver the '+s.name+' for the Client. '+s.scope],
-    ['head','2. Scope of Work'],['body','The Project includes:'],...s.items.map(v=>['body','- '+v]),
+    ['head','2. Scope of Work'],['body','The Project includes:'],...s.items.map((v):[string,string]=>['body','- '+v]),
     ['space'],['body',terms[0][1]],
     ['head','3. Deliverables & Timeline'],['body',s.timing+'.'],['body','The completed website is delivered after testing and written approval.']
    ],
