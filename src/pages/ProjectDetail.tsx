@@ -81,6 +81,18 @@ export default function ProjectDetail() {
         </div>
       </section>
 
+      {project.slug === 'kraft-society' && (
+        <section className="project-studio-preview" aria-labelledby="kraft-studio-heading">
+          <span className="kicker-line">Behind the shop</span>
+          <h2 className="h-display" id="kraft-studio-heading">KRAFT Studio<span className="serif-em">.</span></h2>
+          <p>One dashboard to see what’s selling, check stock, and keep track of orders and verified payments.</p>
+          <figure>
+            <img src="/images/portfolio/kraft-studio-demo.webp" alt="KRAFT Studio overview showing sales, stock alerts and most-viewed products" width={1380} height={1009} loading="lazy" decoding="async" />
+            <figcaption>KRAFT Studio shown with demo data. <a href="/images/portfolio/kraft-studio-demo.webp" target="_blank" rel="noopener noreferrer">View full-size screenshot</a></figcaption>
+          </figure>
+        </section>
+      )}
+
       {relatedProjects.length > 0 && (
         <section className="related-work" aria-labelledby="related-work-heading">
           <div className="related-work-heading">
