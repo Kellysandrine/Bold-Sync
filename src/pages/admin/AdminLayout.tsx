@@ -1,7 +1,9 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, FolderKanban, Briefcase, Users, Heart, MessageSquareQuote, Mail, LogOut } from 'lucide-react';
+import { LayoutDashboard, FolderKanban, Briefcase, Users, Heart, MessageSquareQuote, FileText, Mail, LogOut } from 'lucide-react';
 import { supabase, fetchUnreadMessageCount } from '@/lib/supabase';
+
+import { agreementsEnabled } from '@/lib/agreements';
 
 const navItems = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -10,6 +12,7 @@ const navItems = [
   { to: '/admin/clients', label: 'Client proof', icon: Users, end: false },
   { to: '/admin/reviews', label: 'Reviews', icon: MessageSquareQuote, end: false },
   { to: '/admin/values', label: 'Studio values', icon: Heart, end: false },
+  ...(agreementsEnabled ? [{ to: '/admin/agreements', label: 'Agreements', icon: FileText, end: false }] : []),
   { to: '/admin/messages', label: 'Inquiries', icon: Mail, end: false, badge: true },
 ];
 
