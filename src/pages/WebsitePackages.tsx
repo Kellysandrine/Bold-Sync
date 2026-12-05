@@ -1,6 +1,7 @@
 import { Check, ChevronDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { formatStartingPrice, websitePackages } from '@/lib/websitePackages';
+import { agreementsEnabled } from '@/lib/agreements';
 import './website-packages.css';
 
 const comparisonRows = [
@@ -33,7 +34,7 @@ export default function WebsitePackages() {
                 </div>
                 <div className="web-pkg-card-buy">
                   <p className="web-pkg-price"><span>From</span><strong>{formatStartingPrice(pkg.price)}</strong><span>excl. tax</span></p>
-                  <Link className={'btn web-pkg-button ' + (pkg.recommended ? 'btn-solid' : 'btn-ghost')} to={'/contact?package=' + pkg.id}>{pkg.quoteLabel}</Link>
+                  <Link className={'btn web-pkg-button ' + (pkg.recommended ? 'btn-solid' : 'btn-ghost')} to={(agreementsEnabled ? '/website-quote?package=' : '/contact?package=') + pkg.id}>{agreementsEnabled ? 'Review this package' : pkg.quoteLabel}</Link>
                 </div>
               </div>
               <ul className="web-pkg-desktop-includes">{pkg.includes.map((item) => <li key={item}><Check size={16} aria-hidden="true" /><span>{item}</span></li>)}</ul>
