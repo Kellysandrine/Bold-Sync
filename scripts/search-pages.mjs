@@ -1,4 +1,5 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { renderSearchPage } from '../dist-ssr/search-entry.js';
 
 const pages = JSON.parse(await readFile('src/search-pages.json', 'utf8'));
 const origin = 'https://www.boldsyncrw.com';
@@ -16,7 +17,21 @@ const rewrite = ({ route, title, description }) => {
     html = html.replace(field, (_, before, after) => before + escape(value) + after);
   }
   if (route !== '/') html = html.replace(/\s*<script type="application\/ld\+json" id="site-identity">[^<]*<\/script>/, '');
-  if (route) html = html.replace('</head>', () => '  <link rel="canonical" href="' + escape(origin + route) + '" />\n</head>');
+  if (route) {
+    const url = escape(origin + route);
+    html = html.replace('</head>', () =>
+      '  <link rel="canonical" href="' + url + '" />\n' +
+      '  <meta property="og:url" content="' + url + '" />\n</head>'
+    );
+    const markup = renderSearchPage(route);
+    if (markup) {
+      const target = '<div id="root"></div>';
+      if (!html.includes(target) || !/<h1\b/.test(markup)) {
+        throw new Error('Missing initial page markup for ' + route);
+      }
+      html = html.replace(target, () => '<div id="root">' + markup + '</div>');
+    }
+  }
   return html;
 };
 
