@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/search-pages.mjs",
+    "build": "vite build && vite build --ssr src/search-entry.tsx --outDir dist-ssr --emptyOutDir && node scripts/search-pages.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json"
