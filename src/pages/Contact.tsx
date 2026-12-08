@@ -24,12 +24,21 @@ export default function Contact() {
     const form = event.currentTarget;
     const formData = new FormData(form);
     const value = (key: string) => String(formData.get(key) ?? '').trim();
+    if (value('extra_contact_note')) {
+      form.reset();
+      setSubmitted(true);
+      return;
+    }
     const name = value('name');
     const email = value('email');
     const message = value('message');
     const service = value('project_type');
     if (!name || !email || !service || !message) {
       setError('Enter your name, email, service and project details.');
+      return;
+    }
+    if (/@(?:[a-z0-9-]+\.)*mailinator\.com\.?$/i.test(email)) {
+      setError('Please use a regular email address so we can reply to your inquiry.');
       return;
     }
     if (!allowedServices.includes(service)) {
@@ -80,6 +89,9 @@ export default function Contact() {
               </div>
             ) : (
               <form className="contact-form" onSubmit={handleSubmit}>
+                <div hidden aria-hidden="true">
+                  <input type="text" name="extra_contact_note" tabIndex={-1} autoComplete="off" />
+                </div>
                 <div className="form-row">
                   <label><span>Full name *</span><input required name="name" autoComplete="name" maxLength={120} placeholder="Your full name" /></label>
                   <label><span>Email address *</span><input required name="email" type="email" autoComplete="email" maxLength={254} placeholder="you@company.com" /></label>
