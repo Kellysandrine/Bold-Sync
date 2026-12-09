@@ -8,6 +8,9 @@ import { AuthProvider, useAuth } from '@/lib/auth';
 import Home from '@/pages/Home';
 import Services from '@/pages/Services';
 import WebsitePackages from '@/pages/WebsitePackages';
+import WebsiteQuote from '@/pages/WebsiteQuote';
+import AdminAgreements from '@/pages/admin/AdminAgreements';
+import { agreementsEnabled } from '@/lib/agreements';
 import Studio from '@/pages/Studio';
 import Work from '@/pages/Work';
 import ProjectDetail from '@/pages/ProjectDetail';
@@ -53,12 +56,14 @@ function App() {
           <Route path="/admin/clients" element={<ProtectedRoute><AdminClients /></ProtectedRoute>} />
           <Route path="/admin/stats" element={<Navigate to="/admin" replace />} />
           <Route path="/admin/values" element={<ProtectedRoute><AdminValues /></ProtectedRoute>} />
+          {agreementsEnabled && <Route path="/admin/agreements" element={<ProtectedRoute><AdminAgreements /></ProtectedRoute>} />}
           <Route path="/admin/messages" element={<ProtectedRoute><AdminMessages /></ProtectedRoute>} />
           <Route path="*" element={
             <PublicLayout>
               <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/services" element={<Services />} />
+                {agreementsEnabled && <Route path="/website-quote" element={<WebsiteQuote />} />}
                 <Route path="/website-packages" element={<WebsitePackages />} />
                 <Route path="/studio" element={<Studio />} />
                 <Route path="/work" element={<Work />} />

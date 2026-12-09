@@ -54,3 +54,11 @@ default, color on hover, and pause control are retained.
 
 No SQL or configuration changes are needed for this update. Keep the existing
 Supabase and Vercel settings and deploy the updated source as usual.
+
+### Website package onboarding
+
+The feature is off unless `VITE_WEBSITE_AGREEMENTS_ENABLED=true`. Do not enable it before the backend is tested. Deploy the additive `create_website_agreements` Supabase migration and the separate `website-agreements` Edge Function. Do not replace the existing inquiry email function.
+
+Configure server secrets `BOLDSYNC_AGREEMENT_ADMIN_EMAILS` (confirmed Supabase login email allowlist), `BOLDSYNC_AGREEMENT_PROVIDER` (verified legal provider), `BOLDSYNC_BANK_NAME`, `BOLDSYNC_BANK_HOLDER` and `BOLDSYNC_BANK_ACCOUNT`. Reuse the existing `RESEND_API_KEY` and `BOLDSYNC_FROM_EMAIL` if configured. Use `BOLDSYNC_AGREEMENT_ORIGINS` for an explicit preview origin. Never put these values in Vite or send real transfers or client emails during a smoke test. Use test credentials and a designated test address in a staging project.
+
+The marketing price excludes tax. The admin enters the exact pre-tax project fee and applicable tax amount separately; the system adds them and calculates the deposit from the payable total. No tax rate is guessed. All three packages use a three-week build timeline after the deposit clears and the agreed project materials are received. Review all terms, particularly any late fee, with qualified local counsel before client use. Confirm the version and client email before sharing the private approval link; the link itself is a bearer capability. Do not put it into logs, third-party tracking, or shared messages. A change request stops approval until a revised quote is issued. The approved PDF is generated server-side from the saved quote and stored before email is attempted. The existing inquiries pipeline is unchanged. Deposits are confirmed only after matching a bank transfer; kickoff needs confirmed materials and deposit, and the saved date is independent of email delivery.

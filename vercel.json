@@ -48,5 +48,24 @@
       "source": "/((?!assets/|images/|api/|search-pages/|sitemap[.]xml$|robots[.]txt$|favicon[.]png$).+)",
       "destination": "/search-pages/fallback.html"
     }
+  ],
+  "headers": [
+    {
+      "source": "/website-quote",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    }
   ]
 }
