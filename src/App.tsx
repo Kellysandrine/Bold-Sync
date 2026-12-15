@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import PageTitle from '@/components/PageTitle';
+import { AnalyticsRouting } from '@/components/AnalyticsPreferences';
 import ScrollToTop from '@/components/ScrollToTop';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import Home from '@/pages/Home';
@@ -44,6 +45,7 @@ function App() {
       <BrowserRouter>
         <PageTitle />
         <ScrollToTop />
+        <AnalyticsRouting />
         <Routes>
           <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="/admin" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
