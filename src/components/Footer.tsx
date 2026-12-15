@@ -1,3 +1,4 @@
+import { AnalyticsPreferences } from '@/components/AnalyticsPreferences';
 import { Link } from 'react-router-dom';
 import { Mail, ArrowUpRight } from 'lucide-react';
 
@@ -33,6 +34,7 @@ export default function Footer() {
       </div>
       <div className="footer-bottom">
         <span>© 2024 BoldSync. All rights reserved.</span>
+        <AnalyticsPreferences />
       </div>
     </footer>
   );
