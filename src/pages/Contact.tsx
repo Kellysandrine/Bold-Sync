@@ -1,3 +1,4 @@
+import { trackInquiry } from '@/lib/analytics';
 import { useState, type FormEvent } from 'react';
 import { ArrowUpRight, Check, Clock, Mail, MapPin, Phone } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -54,6 +55,7 @@ export default function Contact() {
     ].filter(([, detail]) => detail).map(([label, detail]) => `${label}: ${detail}`);
     try {
       await submitContactMessage({ name, email, message: [...details, '', message].join('\n'), form_type: 'project-inquiry' });
+      try { trackInquiry(); } catch { /* Analytics must not affect the form. */ }
       form.reset();
       setSubmitted(true);
     } catch {
